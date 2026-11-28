@@ -432,7 +432,7 @@
 </dialog>
 
 <!-- data.js を直したら ?v= の日付も変える。古い data.js をブラウザが使い続けないようにするため -->
-<script src="data.js?v=2026-11-28b"></script>
+<script src="data.js?v=2026-11-28c"></script>
 <script>
 
   // ---- 小さな道具 ----
@@ -707,6 +707,9 @@
           const yomi = kampoYomi(DRUGS[i]);
           if (yomi) button.append(el("span", { class: "drug-meta", text: yomi }));
           items.push(el("li", {}, [button]));
+          // 後発品（一般名の名前の製品）がある薬は、先発品のすぐ下に、一般名の行も出す。薬袋が後発品の名前の親も見つけられるように（2026-11-28 ユーザーの指示）
+          // 行は、名前で探したときの一般名の行と同じもの（押すと、先発品の情報を一般名の画面で開く）。同じ一般名の行は ownGenericRow の決まりで1つだけ
+          if (ownGenericRow(DRUGS[i])) items.push(el("li", {}, [drugButton(DRUGS[i], i, true, false, true)]));
         });
       }
     }
