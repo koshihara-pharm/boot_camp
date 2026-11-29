@@ -432,7 +432,7 @@
 </dialog>
 
 <!-- data.js を直したら ?v= の日付も変える。古い data.js をブラウザが使い続けないようにするため -->
-<script src="data.js?v=2026-11-28a"></script>
+<script src="data.js?v=2026-11-28d"></script>
 <script>
 
   // ---- 小さな道具 ----
@@ -517,7 +517,7 @@
 
   // 一般名の行を別に出すか（2026-11-03 ユーザーの判断）
   // 製品名に一般名がそのまま入っているとき（例: フェキソフェナジンDS）は、同じ名前が2行並ぶだけなので出さない
-  // 一般名の名前で売られている製品が無いとき（genericForm が無い。例: マクロゴール、ケトチフェン）も、薬袋に出てこない名前なので出さない。一般名で探したら製品名の行を出す
+  // 一般名の名前で売られている製品が無いとき（genericForm が無い。例: マクロゴール）も、薬袋に出てこない名前なので出さない。一般名で探したら製品名の行を出す
   function ownGenericRow(x) {
     return !!x.generic && !!x.genericForm && !x.name.includes(x.generic);
   }
@@ -707,6 +707,9 @@
           const yomi = kampoYomi(DRUGS[i]);
           if (yomi) button.append(el("span", { class: "drug-meta", text: yomi }));
           items.push(el("li", {}, [button]));
+          // 後発品（一般名の名前の製品）がある薬は、先発品のすぐ下に、一般名の行も出す。薬袋が後発品の名前の親も見つけられるように（2026-11-28 ユーザーの指示）
+          // 行は、名前で探したときの一般名の行と同じもの（押すと、先発品の情報を一般名の画面で開く）。同じ一般名の行は ownGenericRow の決まりで1つだけ
+          if (ownGenericRow(DRUGS[i])) items.push(el("li", {}, [drugButton(DRUGS[i], i, true, false, true)]));
         });
       }
     }
