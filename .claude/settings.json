@@ -1,0 +1,17 @@
+{
+  "language": "japanese",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/nihongo-check.mjs\"",
+            "timeout": 20,
+            "statusMessage": "返事が日本語かを確かめています"
+          }
+        ]
+      }
+    ]
+  }
+}
