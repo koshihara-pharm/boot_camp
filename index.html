@@ -191,11 +191,11 @@
   .combo-list { margin-top: 8px; }
   .combo-list button::after { background-image: var(--plus); } /* 押すと上に足す。移動ではないので「›」ではなく「＋」 */
   #combo-page h1 .nw { display: inline-block; }
-  /* 薬の画面の「ほかの薬と、混ぜて出されましたか？」の箱（2026-12-12）。箱そのものは押せないので、うすい色の面だけ。中のボタンは、お困りごとと同じ形 */
-  .combo-ask { margin: 16px 0 6px; padding: 16px 14px 14px; border-radius: 16px; background: var(--orange-soft); }
-  .combo-ask-title { font-size: 19px; font-weight: 700; line-height: 1.4; text-wrap: balance; }
+  /* 薬の画面の入口「ほかの薬と、混ぜて出された？」の箱（2026-12-12）。箱そのものは押せないので、うすい色の面だけ。中は、短い質問とボタン1つ。説明の文とボタンの絵は、文字が多く見えるので外した */
+  .combo-ask { margin: 16px 0 6px; padding: 14px; border-radius: 16px; background: var(--orange-soft); }
+  .combo-ask-title { margin: 0 0 10px 2px; font-size: 17px; font-weight: 700; line-height: 1.4; }
   .combo-ask-title .nw, .combo-ask .lbl .nw { display: inline-block; }
-  .combo-ask-text { margin: 4px 0 12px; font-size: 15px; line-height: 1.6; }
+  .combo-ask .worry button { min-height: 56px; padding-left: 16px; }
   /* えらぶ画面: 次にすること（もう1つ足す）を大きく出し、結果が出る場所に、待ちの箱を置く */
   .search-label.combo-next { margin-top: 20px; font-size: 19px; }
   .combo-wait { margin-top: 16px; padding: 16px; border-radius: 16px; background: var(--info); font-size: 15px; }
@@ -948,11 +948,10 @@
   let comboPicked = [];
   let comboFrom = "";
 
-  // 薬の画面の入口。「ほかの薬と、混ぜて出されましたか？」と聞いて、大きいボタンを1つ出す（2026-12-12 ユーザーが見本を触って決めた）
+  // 薬の画面の入口。うすいオレンジの箱に、短い質問と、ボタンを1つ出す（2026-12-12 ユーザーが見本を触って決めた。同じ日に、本番をスマホで見て「文字が多い。シンプルに」と言われ、説明の文とボタンの絵を外し、質問を短くした）
   // 押すと、開いている薬が1つ入った形で、えらぶ画面に動く（動くので、右の印は「›」）。名前の欄にすぐ入れられるようにする
   function comboAsk(drug) {
     const b = el("button", { type: "button" }, [
-      el("img", { class: "ic", src: "img/fluent/powder.svg", alt: "" }),
       el("span", { class: "lbl" }, [el("span", { class: "nw", text: "いっしょに出た" }), el("span", { class: "nw", text: "薬を足す" })]),
     ]);
     b.addEventListener("click", () => {
@@ -962,8 +961,7 @@
       setTimeout(() => document.getElementById("q3").focus(), 60);
     });
     return el("div", { class: "combo-ask" }, [
-      el("p", { class: "combo-ask-title" }, [el("span", { class: "nw", text: "ほかの薬と、" }), el("span", { class: "nw", text: "混ぜて出されましたか？" })]),
-      el("p", { class: "combo-ask-text", text: "袋の中の薬をぜんぶ足すと、どの薬にも混ぜていい食べ物が分かります。" }),
+      el("p", { class: "combo-ask-title" }, [el("span", { class: "nw", text: "ほかの薬と、" }), el("span", { class: "nw", text: "混ぜて出された？" })]),
       el("div", { class: "worry" }, [b]),
     ]);
   }
