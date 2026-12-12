@@ -88,7 +88,7 @@
   button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
   /* ---- 題と見出し ---- */
-  #howto-page > h1, #list-page > h1 { margin: 18px 0 14px; font-size: 26px; color: var(--title); letter-spacing: 0.03em; }
+  #howto-page > h1, #list-page > h1, #combo-page > h1 { margin: 18px 0 14px; font-size: 26px; color: var(--title); letter-spacing: 0.03em; }
   .worry-title, .section-title { margin: 30px 0 10px; font-size: 19px; color: var(--text); }
   .flow-group, .pick-label { margin: 26px 0 8px; font-size: 17px; font-weight: 700; color: var(--text); }
   .pick-label { margin-top: 8px; }
@@ -182,6 +182,24 @@
   #list-page .prep { background: rgb(255 255 255 / 0.6); }
 
   /* ---- 小さなボタン ---- */
+  /* えらんだ薬の行（2026-12-08）。青い枠は「選んでいる」の印。押せるのは右の「外す」だけ */
+  .combo-picked { list-style: none; display: grid; gap: 8px; margin: 0 0 16px; padding: 0; }
+  .combo-picked li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; padding: 8px 8px 8px 16px; border: 2px solid var(--accent); border-radius: 16px; background: var(--accent-soft); }
+  .combo-picked .drug-name { font-weight: 700; line-height: 1.45; }
+  .combo-picked .drug-meta { display: block; font-size: 13px; color: var(--muted); font-weight: 500; }
+  .combo-picked .link-button { min-height: 44px; }
+  .combo-list { margin-top: 8px; }
+  .combo-list button::after { background-image: var(--plus); } /* 押すと上に足す。移動ではないので「›」ではなく「＋」 */
+  #combo-page h1 .nw { display: inline-block; }
+  /* 薬の画面の「ほかの薬と、混ぜて出されましたか？」の箱（2026-12-12）。箱そのものは押せないので、うすい色の面だけ。中のボタンは、お困りごとと同じ形 */
+  .combo-ask { margin: 16px 0 6px; padding: 16px 14px 14px; border-radius: 16px; background: var(--orange-soft); }
+  .combo-ask-title { font-size: 19px; font-weight: 700; line-height: 1.4; text-wrap: balance; }
+  .combo-ask-title .nw, .combo-ask .lbl .nw { display: inline-block; }
+  .combo-ask-text { margin: 4px 0 12px; font-size: 15px; line-height: 1.6; }
+  /* えらぶ画面: 次にすること（もう1つ足す）を大きく出し、結果が出る場所に、待ちの箱を置く */
+  .search-label.combo-next { margin-top: 20px; font-size: 19px; }
+  .combo-wait { margin-top: 16px; padding: 16px; border-radius: 16px; background: var(--info); font-size: 15px; }
+  .combo-wait strong { display: block; margin-bottom: 2px; font-size: 17px; }
   .back { min-height: 44px; padding: 0 16px; border-radius: 999px; color: var(--accent); font-size: 15px; font-weight: 700; }
   .link-button { padding: 8px 14px; border-radius: 999px; font-size: 15px; text-wrap: balance; }
   .save-card { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; margin: 4px 0 14px; border-radius: 14px; font-weight: 700; }
@@ -406,6 +424,19 @@
     <p class="source">準備中の薬は、厚生労働省「NDB オープンデータ」（2023年度の処方）で、0〜9歳によく出ている粉薬から選びました。</p>
   </section>
 
+  <!-- いっしょに出た薬をえらぶ画面（docs/18 の 23-1。2026-12-08 ユーザーと決定。計画は docs/plan_kusuri_erabu.html） -->
+  <!-- 医師の指示で1つの袋に混ぜて出された薬を2〜4つえらぶと、薬ごとの「混ぜていい？」の印を重ねて出す。data.js には何も足さない -->
+  <section id="combo-page" hidden>
+    <button class="back" id="combo-back" data-go="" type="button">← 薬の画面に戻る</button>
+    <h1><span class="nw">いっしょに出た薬で、</span><span class="nw">混ぜていい食べ物</span></h1>
+    <p class="lead">1つの袋に混ぜて出された薬を、ぜんぶえらんでください。</p>
+    <ul id="combo-picked" class="combo-picked"></ul>
+    <label class="search-label combo-next" for="q3">1つ目の薬の名前を、入れてください</label>
+    <input id="q3" type="search" placeholder="例: トランサミン" autocomplete="off">
+    <ul id="combo-list" class="list combo-list"></ul>
+    <div id="combo-result" aria-live="polite"></div>
+  </section>
+
   <section id="howto-page" hidden>
     <button class="back" data-go="" type="button">← 戻る</button>
     <h1>粉薬の飲ませ方</h1>
@@ -473,6 +504,7 @@
     detail: document.getElementById("detail"),
     howto: document.getElementById("howto-page"),
     list: document.getElementById("list-page"),
+    combo: document.getElementById("combo-page"),
   };
   const q = document.getElementById("q");
   const list = document.getElementById("list");
@@ -896,6 +928,8 @@
     // 粉の色（2026-11-27。最初はワイドシリン細粒。親は「ピンクの粉」と色で覚えていることがある）。製品ごとの話なので、一般名で開いたときは出さない
     if (fact.powder && !viaGeneric) parts.push(el("div", { class: "taste" }, [el("b", { text: "粉の色" }), ...fact.powder.map((t) => el("span", { text: t }))]));
 
+    // 味のすぐ下に、いっしょに出た薬をえらぶ画面への入口を、目立つ箱で置く（2026-12-12 ユーザーが見本を触って決めた。前は「混ぜていい？」の箱の下の行で、気づきにくかった）
+    parts.push(comboAsk(drug));
     parts.push(saveButton(drug, viaGeneric));
     parts.push(el("h3", { class: "section-title", text: "家にある食べ物と、混ぜていい？" }));
 
@@ -906,6 +940,129 @@
     save.addEventListener("click", () => openImage(drug.name, `card/drug/${encodeURIComponent(drug.name)}.png`, `${drug.name}の味と、混ぜていい食べ物の画像`));
     parts.splice(parts.length - 1, 0, save);
     card.replaceChildren(...parts);
+  }
+
+  // ---- いっしょに出た薬（混ぜて出された薬）をえらぶ画面（docs/18 の 23-1。2026-12-08） ----
+  // えらんだ薬は、この画面を開いている間だけ覚える。端末に残さず、どこにも送らない
+  const COMBO_MAX = 4;
+  let comboPicked = [];
+  let comboFrom = "";
+
+  // 薬の画面の入口。「ほかの薬と、混ぜて出されましたか？」と聞いて、大きいボタンを1つ出す（2026-12-12 ユーザーが見本を触って決めた）
+  // 押すと、開いている薬が1つ入った形で、えらぶ画面に動く（動くので、右の印は「›」）。名前の欄にすぐ入れられるようにする
+  function comboAsk(drug) {
+    const b = el("button", { type: "button" }, [
+      el("img", { class: "ic", src: "img/fluent/powder.svg", alt: "" }),
+      el("span", { class: "lbl" }, [el("span", { class: "nw", text: "いっしょに出た" }), el("span", { class: "nw", text: "薬を足す" })]),
+    ]);
+    b.addEventListener("click", () => {
+      if (!comboPicked.includes(drug.name)) comboPicked = [drug.name];
+      comboFrom = location.hash.slice(1);
+      go("combo");
+      setTimeout(() => document.getElementById("q3").focus(), 60);
+    });
+    return el("div", { class: "combo-ask" }, [
+      el("p", { class: "combo-ask-title" }, [el("span", { class: "nw", text: "ほかの薬と、" }), el("span", { class: "nw", text: "混ぜて出されましたか？" })]),
+      el("p", { class: "combo-ask-text", text: "袋の中の薬をぜんぶ足すと、どの薬にも混ぜていい食べ物が分かります。" }),
+      el("div", { class: "worry" }, [b]),
+    ]);
+  }
+
+  const comboPrep = (name) => PREPARING.find((p) => p.name === name);
+  // easy / good / avoid は foods か groups（小見出しつき）を持つ
+  const comboFoods = (g) => (g ? (g.groups ? g.groups.flatMap((x) => x.foods) : g.foods) : []);
+  function comboMarks(name) {
+    const f = FACTS[name], m = {};
+    comboFoods(f.easy).forEach((x) => { m[x] = "◎"; });
+    comboFoods(f.good).forEach((x) => { m[x] = "○"; });
+    comboFoods(f.avoid).forEach((x) => { m[x] = "×"; });
+    return m;
+  }
+
+  // えらんだ薬の行に出す、その薬だけの味（薬の画面や検索の行と同じ文。薬どうしを混ぜたときの味は出さない。2026-12-08 ユーザーの判断）
+  function comboTaste(name) {
+    const d = DRUGS.find((x) => x.name === name);
+    return (FACTS[name] && FACTS[name].taste) || (d && d.taste) || "";
+  }
+
+  function renderCombo() {
+    const back = document.getElementById("combo-back");
+    back.dataset.go = comboFrom;
+    back.textContent = comboFrom.startsWith("drug-") ? "← 薬の画面に戻る" : "← 戻る";
+    const q3 = document.getElementById("q3");
+    const full = comboPicked.length >= COMBO_MAX;
+    q3.disabled = full;
+    q3.placeholder = full ? COMBO_MAX + "つまでです。外すと足せます" : "例: トランサミン";
+    // 欄の名前で、次にすることを言う。結果が出るまで（2つ未満）は、大きい字にする
+    const n = comboPicked.length;
+    const q3Label = document.querySelector('label[for="q3"]');
+    q3Label.textContent = n === 0 ? "1つ目の薬の名前を、入れてください" : n === 1 ? "2つ目の薬の名前を、入れてください" : full ? "薬は" + COMBO_MAX + "つまでです" : "ほかにもあれば、" + (n + 1) + "つ目の薬の名前";
+    q3Label.classList.toggle("combo-next", n < 2);
+
+    // えらんだ薬
+    document.getElementById("combo-picked").replaceChildren(...comboPicked.map((name) => {
+      const off = el("button", { type: "button", class: "link-button", "aria-label": name + "を外す", text: "外す" });
+      off.addEventListener("click", () => { comboPicked = comboPicked.filter((n) => n !== name); renderCombo(); });
+      return el("li", {}, [el("span", {}, [
+        el("span", { class: "drug-name", text: name }),
+        comboPrep(name) ? el("span", { class: "drug-meta", text: "準備中" }) : el("span", { class: "drug-meta", text: "味: " + comboTaste(name) }),
+      ].filter(Boolean)), off]);
+    }));
+
+    // 候補（今の検索と同じ決まりで当てる。名前を入れたときだけ出す）
+    const query = normQuery(q3.value);
+    const rows = [];
+    if (query !== "" && !full) {
+      DRUGS.forEach((d) => {
+        if (comboPicked.includes(d.name)) return;
+        const label = d.yomi || d.name;
+        if (d.name.toUpperCase().includes(query) || label.includes(query) || query.includes(d.name.toUpperCase()) || stemHit(d.name, query) || genericHit(d, query)) rows.push({ name: d.name, meta: d.generic || "", label });
+      });
+      PREPARING.forEach((pr) => {
+        if (!comboPicked.includes(pr.name) && prepHit(pr, query)) rows.push({ name: pr.name, meta: "準備中", label: pr.yomi || pr.name });
+      });
+      rows.sort((a, b) => a.label.localeCompare(b.label, "ja"));
+    }
+    const items = rows.slice(0, 20).map((r) => {
+      const b = el("button", { type: "button" }, [el("span", { class: "drug-name", text: r.name }), r.meta ? el("span", { class: "drug-meta", text: r.meta }) : null].filter(Boolean));
+      b.addEventListener("click", () => { comboPicked.push(r.name); q3.value = ""; renderCombo(); q3.focus(); });
+      return el("li", {}, [b]);
+    });
+    if (query !== "" && !full && rows.length === 0) items.push(el("li", { class: "empty" }, ["見つかりませんでした。この薬はまだ入っていません。", requestLink()].filter(Boolean)));
+    document.getElementById("combo-list").replaceChildren(...items);
+
+    // 結果: 薬ごとの印を重ねる。準備中の薬は計算に入れず、そう書く（2026-12-08 ユーザーと決定）
+    const out = document.getElementById("combo-result");
+    const known = comboPicked.filter((n) => FACTS[n]);
+    const preps = comboPicked.filter((n) => !FACTS[n]);
+    if (known.length < 2) {
+      out.replaceChildren(el("div", { class: "combo-wait" }, [
+        el("strong", { text: comboPicked.length === 0 ? "薬を2つ、えらんでください" : known.length === 1 && preps.length === 0 ? "あと1つ、薬を足してください" : "調べてある薬を、あと1つ足してください" }),
+        "足すと、どの薬にも混ぜていい食べ物が、ここに出ます。",
+      ]));
+      if (preps.length) out.append(el("div", { class: "consult" }, [el("strong", { text: "準備中の薬" }), preps.join("、") + "は、まだ調べていません。薬局で薬剤師に聞いてください。"]));
+      return;
+    }
+    const M = known.map(comboMarks);
+    const foods = [...new Set(M.flatMap((m) => Object.keys(m)))];
+    const ok = [], ng = [], none = [], ngNote = [], noneNote = [];
+    foods.forEach((food) => {
+      const bad = known.filter((_, i) => M[i][food] === "×");
+      const blank = known.filter((_, i) => !M[i][food]);
+      if (bad.length) { ng.push(food); ngNote.push(food + "は" + bad.join("、") + "で ×"); }
+      else if (blank.length === 0) ok.push(food);
+      else { none.push(food); noneNote.push(food + "は" + blank.join("、") + "に印なし"); }
+    });
+    const parts = [el("h2", { class: "section-title", text: "えらんだ" + known.length + "つの薬で、混ぜていい？" })];
+    if (preps.length) parts.push(el("div", { class: "consult" }, [el("strong", { text: "準備中の薬は入っていません" }), preps.join("、") + "は、まだ調べていません。ほかの薬だけで重ねています。" + preps.join("、") + "は、薬局で薬剤師に聞いてください。"]));
+    parts.push(ok.length ? chipBox("○ どの薬にも混ぜていい", "g-ok", { foods: ok })
+      : el("div", { class: "group g-ok" }, [el("h3", { text: "○ どの薬にも混ぜていい" }), el("p", { text: "どの薬にも混ぜていい食べ物は、ありませんでした。" })]));
+    if (ng.length) parts.push(chipBox("× 混ぜないほうがいい", "g-bad", { text: "1つの薬でも × の食べ物です。", foods: ng, note: ngNote.join("。") + "。" }));
+    if (none.length) parts.push(chipBox("どれかの薬で、資料に印がない", "", { foods: none, note: noneNote.join("。") + "。" }));
+    parts.push(el("p", { class: "source", text: "それぞれの薬の画面にある「混ぜていい？」の印を重ねた結果です。" }));
+    const keys = [...new Set(known.flatMap((n) => FACTS[n].refs))];
+    parts.push(refsBox(keys.map((k) => FACT_REFS[k])));
+    out.replaceChildren(...parts);
   }
 
   // コツ（HOWTO）の出どころは、ページの下の「参考にした資料」にまとめて出す
@@ -1120,10 +1277,12 @@
     back.dataset.go = returnTo;
     back.textContent = returnTo === "list" ? "← 薬の一覧に戻る" : "← 薬を選び直す";
 
-    screens.pick.hidden = !(hash === "" || (!drug && hash !== "howto" && hash !== "list"));
+    screens.pick.hidden = !(hash === "" || (!drug && hash !== "howto" && hash !== "list" && hash !== "combo"));
     screens.detail.hidden = !drug;
     screens.howto.hidden = hash !== "howto";
     screens.list.hidden = hash !== "list";
+    screens.combo.hidden = hash !== "combo";
+    if (!screens.combo.hidden) renderCombo();
     // 飲ませ方は1つだけ。開いている画面へ動かす
     const slot = drug ? "detail-howto-slot" : !screens.howto.hidden ? "howto-page-slot" : null;
     if (slot) document.getElementById(slot).append(document.getElementById("howto-body"));
@@ -1146,6 +1305,7 @@
 
   q.addEventListener("input", renderList);
   q2.addEventListener("input", renderAllList);
+  document.getElementById("q3").addEventListener("input", renderCombo);
   // 消したら、まとまりごと消える（押した結果が見える）。消すのは取り消せるほど大事ではないので、確かめる画面は出さない
   document.getElementById("recent-clear").addEventListener("click", () => {
     saveDrugs(RECENT, []);
