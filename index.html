@@ -1062,7 +1062,7 @@
     if (preps.length) parts.push(el("div", { class: "consult" }, [el("strong", { text: "準備中の薬は入っていません" }), preps.join("、") + "は、まだ調べていません。ほかの薬だけで重ねています。" + preps.join("、") + "は、薬局で薬剤師に聞いてください。"]));
     parts.push(ok.length ? chipBox(okTitle, "g-ok", { foods: ok })
       : el("div", { class: "group g-ok" }, [el("h3", { text: okTitle }), el("p", { text: "当てはまる食べ物は、ありませんでした。" })]));
-    if (ng.length) parts.push(chipBox("× 混ぜないほうがいい", "g-bad", { text: "1つの薬でも × の食べ物です。", foods: ng }));
+    if (ng.length) parts.push(chipBox("× 混ぜないほうがいい", "g-bad", { text: "選んだ薬に、× の薬が含まれます。", foods: ng }));
     if (none.length) parts.push(chipBox("どれかの薬で、資料に印がない", "", { foods: none }));
     parts.push(el("p", { class: "source", text: "それぞれの薬の画面にある「混ぜていい？」の印を重ねた結果です。" }));
     const keys = [...new Set(known.flatMap((n) => FACTS[n].refs))];
