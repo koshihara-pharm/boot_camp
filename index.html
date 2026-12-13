@@ -200,6 +200,8 @@
   .search-label.combo-next { margin-top: 20px; font-size: 19px; }
   .combo-wait { margin-top: 16px; padding: 16px; border-radius: 16px; background: var(--info); font-size: 15px; }
   .combo-wait strong { display: block; margin-bottom: 2px; font-size: 17px; }
+  /* 結果には見出しを置かない（緑の箱の題が、何の結果かを言う）。名前の欄との間をあける */
+  #combo-result > .group:first-child, #combo-result > .consult:first-child { margin-top: 24px; }
   .back { min-height: 44px; padding: 0 16px; border-radius: 999px; color: var(--accent); font-size: 15px; font-weight: 700; }
   .link-button { padding: 8px 14px; border-radius: 999px; font-size: 15px; text-wrap: balance; }
   .save-card { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; margin: 4px 0 14px; border-radius: 14px; font-weight: 700; }
@@ -429,7 +431,7 @@
   <section id="combo-page" hidden>
     <button class="back" id="combo-back" data-go="" type="button">← 薬の画面に戻る</button>
     <h1><span class="nw">いっしょに出た薬で、</span><span class="nw">混ぜていい食べ物</span></h1>
-    <p class="lead">1つの袋に混ぜて出された薬を、ぜんぶえらんでください。</p>
+    <p class="lead">1つの袋に混ぜて出された薬を、ぜんぶ選んでください。</p>
     <ul id="combo-picked" class="combo-picked"></ul>
     <label class="search-label combo-next" for="q3">1つ目の薬の名前を、入れてください</label>
     <input id="q3" type="search" placeholder="例: トランサミン" autocomplete="off">
@@ -1036,8 +1038,8 @@
     const preps = comboPicked.filter((n) => !FACTS[n]);
     if (known.length < 2) {
       out.replaceChildren(el("div", { class: "combo-wait" }, [
-        el("strong", { text: comboPicked.length === 0 ? "薬を2つ、えらんでください" : known.length === 1 && preps.length === 0 ? "あと1つ、薬を足してください" : "調べてある薬を、あと1つ足してください" }),
-        "足すと、どの薬にも混ぜていい食べ物が、ここに出ます。",
+        el("strong", { text: comboPicked.length === 0 ? "薬を2つ、選んでください" : known.length === 1 && preps.length === 0 ? "あと1つ、薬を足してください" : "調べてある薬を、あと1つ足してください" }),
+        "足すと、選んだ薬と混ぜていい食べ物が、ここに出ます。",
       ]));
       if (preps.length) out.append(el("div", { class: "consult" }, [el("strong", { text: "準備中の薬" }), preps.join("、") + "は、まだ調べていません。薬局で薬剤師に聞いてください。"]));
       return;
@@ -1053,10 +1055,13 @@
       else if (blank.length === 0) ok.push(food);
       else none.push(food);
     });
-    const parts = [el("h2", { class: "section-title", text: "えらんだ" + known.length + "つの薬で、混ぜていい？" })];
+    // 緑の箱の題は「選んだ2つの薬と混ぜていい」と、どの薬の話かを正確に言う（2026-12-13 ユーザー（薬剤師）の指示。前の「どの薬にも混ぜていい」は、世の中のどの薬にも、と読めた）。同じことを言う見出しは、重なるので外した
+    // 準備中の薬がまざっているときは、計算に入れた薬だけの数なので「調べてある2つの薬」と言う
+    const okTitle = "○ " + (preps.length ? "調べてある" : "選んだ") + known.length + "つの薬と混ぜていい";
+    const parts = [];
     if (preps.length) parts.push(el("div", { class: "consult" }, [el("strong", { text: "準備中の薬は入っていません" }), preps.join("、") + "は、まだ調べていません。ほかの薬だけで重ねています。" + preps.join("、") + "は、薬局で薬剤師に聞いてください。"]));
-    parts.push(ok.length ? chipBox("○ どの薬にも混ぜていい", "g-ok", { foods: ok })
-      : el("div", { class: "group g-ok" }, [el("h3", { text: "○ どの薬にも混ぜていい" }), el("p", { text: "どの薬にも混ぜていい食べ物は、ありませんでした。" })]));
+    parts.push(ok.length ? chipBox(okTitle, "g-ok", { foods: ok })
+      : el("div", { class: "group g-ok" }, [el("h3", { text: okTitle }), el("p", { text: "当てはまる食べ物は、ありませんでした。" })]));
     if (ng.length) parts.push(chipBox("× 混ぜないほうがいい", "g-bad", { text: "1つの薬でも × の食べ物です。", foods: ng }));
     if (none.length) parts.push(chipBox("どれかの薬で、資料に印がない", "", { foods: none }));
     parts.push(el("p", { class: "source", text: "それぞれの薬の画面にある「混ぜていい？」の印を重ねた結果です。" }));
