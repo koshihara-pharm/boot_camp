@@ -108,3 +108,27 @@
 - [ ] 個人情報が入っていない（子どもの本名、病院名、勤め先の情報。サンプルは架空）
 - [ ] スマホの実機で、アプリと読み物ページの両方を開く
 - [ ] 読み物ページの編集メモを消す
+
+---
+
+## 4. 薬局ごとのリンクと QR（2026-12-16）
+
+薬局オーナー向けの売り方（月3,000円。メインのチャットで 2026-12-13〜16 に決めた）のための仕組み。サイトは1つのまま、入口だけ薬局ごとに分ける（つながる薬局と同じ考え方）。
+
+| もの | 場所 |
+|---|---|
+| 薬局の一覧（ID、名前、LINE の友だち追加 URL） | `pharmacies.js` |
+| 薬局ごとのリンク | `https://koshihara-pharm.github.io/boot_camp/?ph=ID` |
+| 薬局ごとの QR（中身は `?ph=ID&from=qr`） | `yakkyoku/qr/ID.png`（`python3 tools/yakkyoku_qr.py ID` で作る） |
+| 薬局に置く掲示物（A5 たて） | `yakkyoku/poster.html?ph=ID` をブラウザで開いて印刷 |
+
+- `?ph=ID` で開くと、画面の下に「（薬局の名前）のLINEで相談する」ボタンが出る。ID はこの端末の中（localStorage の `pharmacy-v1`）にだけ残すので、次に `?ph` なしで開いても同じボタンが出る。別の薬局の QR で開くと、その薬局に変わる
+- `?ph` なしで開いた人には、今までどおり何も出ない
+- 見本は `demo`（見本薬局）。LINE の URL が空なので、押すと「見本です」と説明が出る
+- 薬局ごとの開かれた数は、GA4 の「ページパスとクエリ文字列」で `ph=ID` と入れると見られる（docs/26 と同じ見方）
+
+薬局を1つ足す手順:
+1. 薬局から、LINE公式アカウントの友だち追加の URL（`https://line.me/R/ti/p/@xxxx`）をもらう
+2. `pharmacies.js` に1行足す（例 `komae: { name: "こまえ薬局", line: "https://line.me/R/ti/p/@xxxx" },`）。`index.html` と `yakkyoku/poster.html` の `pharmacies.js?v=` の日付も変える
+3. `python3 tools/yakkyoku_qr.py komae` で QR を作る
+4. main にまとめて公開したあと、`…/boot_camp/yakkyoku/poster.html?ph=komae` を開いて印刷する。QR はスマホで読んで、ボタンの行き先がその薬局の LINE になっているか確かめる
