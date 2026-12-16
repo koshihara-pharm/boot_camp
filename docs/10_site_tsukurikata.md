@@ -121,6 +121,7 @@
 | 薬局ごとのリンク | `https://koshihara-pharm.github.io/boot_camp/?ph=ID` |
 | 薬局ごとの QR（中身は `?ph=ID&from=qr`） | `yakkyoku/qr/ID.png`（`python3 tools/yakkyoku_qr.py ID` で作る） |
 | 薬局に置く掲示物（A5 たて） | `yakkyoku/poster.html?ph=ID` をブラウザで開いて印刷 |
+| 薬局オーナー向けの売り込みページ（LP） | `yakkyoku/index.html`。Notion の下書きと同じ中身。初期費用・税・契約期間・問い合わせ先は「決まり次第」と書いてある。公開前の見本なので `noindex`（売り始めるときに外す） |
 
 - `?ph=ID` で開くと、画面の下に「（薬局の名前）のLINEで相談する」ボタンが出る。ID はこの端末の中（localStorage の `pharmacy-v1`）にだけ残すので、次に `?ph` なしで開いても同じボタンが出る。別の薬局の QR で開くと、その薬局に変わる
 - `?ph` なしで開いた人には、今までどおり何も出ない
