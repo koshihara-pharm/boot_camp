@@ -87,6 +87,12 @@
   a { color: var(--accent); text-underline-offset: 3px; }
   button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
+  /* ---- 薬局のLINEボタン（?ph=ID で開いたときだけ出る。pharmacies.js） ---- */
+  body.has-ph main { padding-bottom: 104px; }
+  .ph-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 10px max(16px, env(safe-area-inset-left, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)); background: rgb(255 255 255 / 0.96); border-top: 1px solid var(--line); }
+  .ph-line { display: flex; align-items: center; justify-content: center; gap: 8px; max-width: 528px; min-height: 52px; margin: 0 auto; border-radius: 999px; background: #06c755; color: #fff; font-weight: 700; text-decoration: none; text-align: center; line-height: 1.4; padding: 6px 16px; }
+  .ph-note { max-width: 528px; margin: 6px auto 0; font-size: 13px; color: var(--muted); text-align: center; }
+
   /* ---- 題と見出し ---- */
   #howto-page > h1, #list-page > h1, #combo-page > h1 { margin: 18px 0 14px; font-size: 26px; color: var(--title); letter-spacing: 0.03em; }
   .worry-title, .section-title { margin: 30px 0 10px; font-size: 19px; color: var(--text); }
@@ -453,6 +459,8 @@
   <!-- Clarity と Google アナリティクスのお知らせは、規約で置くことになっているので消さずに、たたんでおく（2026-10-31 ユーザーの判断） -->
   <details class="site-note"><summary>このサイトについて</summary><p>使いやすくするために、Microsoft Clarity と Google アナリティクスで、ページの見られ方（開かれた数や押された場所など）を記録しています。検索欄に入れた文字は記録されません。詳しくは <a href="https://www.microsoft.com/privacy/privacystatement" target="_blank" rel="noopener">Microsoft のプライバシーに関する声明</a>と、<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">Google のサービスを使うサイトでの Google によるデータの使い方</a></p></details>
 </main>
+<!-- 薬局のLINEボタン。薬局ごとのリンク（?ph=ID）で開いたときだけ出す。中身は下の script で入れる -->
+<div class="ph-bar" id="ph-bar" hidden></div>
 <!-- 飲ませ方と薬の画像を大きく出す画面。✕、Esc、外側を押すと閉じる -->
 <dialog id="card-view" aria-labelledby="card-view-title">
   <div class="card-head">
@@ -466,6 +474,8 @@
 
 <!-- data.js を直したら ?v= の日付も変える。古い data.js をブラウザが使い続けないようにするため -->
 <script src="data.js?v=2026-12-14a"></script>
+<!-- pharmacies.js を直したら ?v= の日付も変える -->
+<script src="pharmacies.js?v=2026-12-16"></script>
 <script>
 
   // ---- 小さな道具 ----
@@ -1333,6 +1343,37 @@
   // トップの「このサイトをQRコードで教える」。QR の画像は card/qr_site.png（中身は ?from=qr つきの URL）
   document.getElementById("open-qr").addEventListener("click", () =>
     openImage("このサイトのQRコード", "card/qr_site.png", "このサイトを開くQRコード", "相手のスマホのカメラで読んでもらってください"));
+  // ---- 薬局のLINEボタン（2026-12-16） ----
+  // ?ph=ID で開いたら、その薬局の名前だけをこの端末の中（localStorage）に残す。どこにも送らない。
+  // 次にホーム画面などから ?ph なしで開いても同じボタンが出る。別の薬局の QR で開けば、その薬局に変わる
+  (function () {
+    const KEY = "pharmacy-v1";
+    let id = null;
+    try {
+      id = new URLSearchParams(location.search).get("ph");
+      if (id && Object.prototype.hasOwnProperty.call(PHARMACIES, id)) localStorage.setItem(KEY, id);
+      else id = localStorage.getItem(KEY);
+    } catch (e) { /* localStorage が使えない端末では、URL の ?ph だけで出す */ }
+    const ph = id && Object.prototype.hasOwnProperty.call(PHARMACIES, id) ? PHARMACIES[id] : null;
+    if (!ph) return;
+    const bar = document.getElementById("ph-bar");
+    const a = el("a", { class: "ph-line", id: "ph-line", text: ph.name + "のLINEで相談する" });
+    if (ph.line) {
+      a.href = ph.line;
+      a.target = "_blank";
+      a.rel = "noopener";
+      bar.append(a);
+    } else {
+      // 見本の薬局（LINE がまだない）は、押すと説明を出す
+      a.href = "#";
+      const note = el("p", { class: "ph-note", text: "見本です。ここに薬局のLINE公式アカウントの友だち追加が入ります。", hidden: "" });
+      a.addEventListener("click", (e) => { e.preventDefault(); note.hidden = false; });
+      bar.append(a, note);
+    }
+    bar.hidden = false;
+    document.body.classList.add("has-ph");
+  })();
+
   renderSteps();
   route();
 </script>
