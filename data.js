@@ -2143,3 +2143,9 @@ const FACTS = {
     checked: "薬剤師が確認しました（2026-11-10）。2026-11-22 に、ほかの資料の印がそろっている食べ物を足しました",
   },
 };
+
+// 薬局ごとの LINE への入口（2026-12-19 本番に出した）。薬局の QR は「?p=印」つきの URL
+// このファイルは公開なので、ここに書いた薬局の名前とリンクは、だれでも見られる。line は相談、rx は処方箋を送る入口。demo は見本（ボタンに「デモ」の札を出す）
+const PHARMACIES = {
+  sample: { name: "サンプル薬局", demo: true, lp: "https://sumobiji-ph.jp/okusuri-lp", line: "https://line.me/R/ti/p/@976ojvnq", rx: "https://line.me/R/ti/p/@976ojvnq" },
+};
