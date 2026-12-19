@@ -175,13 +175,13 @@
           </svg>
         </span>チャットで聞く</a>
       <!-- 薬局の QR（?p=薬局の印）から来た親にだけ出す、3つ目のタブ -->
-      <a href="index.html#line" data-tab="line" id="tab-line" hidden>
+      <a href="index.html#line" data-tab="line" id="tab-line">
         <span class="tab-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24">
             <rect class="solid" x="3" y="3" width="18" height="18" rx="6"/>
             <path class="detail" d="M8.5 15.5l7-7m-6 0h6v6"/>
           </svg>
-        </span>LINEにつなげる</a>
+        </span>薬局の方へ</a>
     </div>
   </nav>
 </div>
@@ -194,7 +194,7 @@
 (() => {
   let code = new URLSearchParams(location.search).get("p");
   try { if (code && PHARMACIES[code]) localStorage.setItem("pharmacy-v1", code); else code = localStorage.getItem("pharmacy-v1"); } catch (e) { /* 残せないときは出さない */ }
-  if (code && typeof PHARMACIES !== "undefined" && PHARMACIES[code]) document.getElementById("tab-line").hidden = false;
+  if (code && typeof PHARMACIES !== "undefined" && PHARMACIES[code]) document.getElementById("tab-line").lastChild.textContent = "LINEにつなげる";
 })();
 </script>
 <script>
