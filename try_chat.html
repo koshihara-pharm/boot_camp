@@ -99,6 +99,47 @@
   form button {
     flex: none; height: 52px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--ink); color: #ffffff; font-weight: 700;
   }
+  /* 下のメニューバー。index.html と同じ形。このページでは、入力の欄の下に並べる */
+  #tabbar {
+    position: fixed; z-index: 20;
+    left: max(10px, env(safe-area-inset-left, 0px));
+    right: max(10px, env(safe-area-inset-right, 0px));
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    max-width: 560px; margin: 0 auto; padding: 6px;
+    background: var(--card); border-radius: 28px;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--muted) 9%, transparent),
+                0 3px 6px color-mix(in srgb, var(--muted) 10%, transparent),
+                0 9px 28px color-mix(in srgb, var(--muted) 19%, transparent);
+  }
+  #tabbar .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #tabbar a {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 64px; gap: 3px; border-radius: 22px;
+    color: var(--text); text-decoration: none; white-space: nowrap;
+    font-size: 13px; font-weight: 700; line-height: 1.35; letter-spacing: 0;
+  }
+  #tabbar .tab-icon {
+    display: grid; place-items: center; width: 60px; height: 34px; border-radius: 17px; background: var(--orange-soft); color: var(--ink);
+  }
+  #tabbar svg {
+    width: 25px; height: 25px; fill: none; stroke: currentColor;
+    stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+  }
+  #tabbar .solid { fill: currentColor; fill-opacity: 0; }
+  #tabbar a[aria-current="page"] { color: var(--accent); }
+  #tabbar a[aria-current="page"] .tab-icon { background: var(--accent); color: #fff; box-shadow: 0 3px 8px color-mix(in srgb, var(--accent) 35%, transparent); }
+  #tabbar a[aria-current="page"] .solid { fill-opacity: 1; }
+  #tabbar a[aria-current="page"] .detail { stroke: var(--accent); }
+  #tabbar a:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+  @media (prefers-reduced-motion: no-preference) {
+    #tabbar a { transition: color 150ms ease, transform 120ms ease-out; }
+    #tabbar .tab-icon { transition: background-color 160ms ease; }
+    #tabbar .solid { transition: fill-opacity 150ms ease; }
+    #tabbar .detail { transition: stroke 150ms ease; }
+    #tabbar a:active { transform: scale(.95); }
+  }
+  #tabbar { position: static; flex: none; width: auto; margin: 0 max(10px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); }
+  form { padding-bottom: 10px; border-top: 0; }
 </style>
 </head>
 <body>
@@ -115,6 +156,25 @@
     <input id="t" type="text" inputmode="text" enterkeyhint="send" aria-label="聞きたいこと" placeholder="例: クラリス ヨーグルト">
     <button type="submit">送る</button>
   </form>
+  <!-- 下のメニューバー（2026-12-19 ユーザーの指示。見本のページで作った形を本番に出した。絵と形は Codex の案） -->
+  <nav id="tabbar" aria-label="画面の切りかえ">
+    <div class="tabs">
+      <a href="index.html">
+        <span class="tab-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path class="solid" d="M3.5 11a3 3 0 0 1 1.1-2.3l5.5-4.5a3 3 0 0 1 3.8 0l5.5 4.5a3 3 0 0 1 1.1 2.3v7a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18Z"/>
+            <path class="detail" d="M9.5 15.5q2.5 2 5 0"/>
+          </svg>
+        </span>ホーム</a>
+      <a href="try_chat.html" aria-current="page">
+        <span class="tab-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path class="solid" d="M12 3.5c5.5 0 9.5 3.2 9.5 8s-4 8-9.5 8q-1.6 0-3-.4L4 21l1.1-4C3.4 15.6 2.5 13.8 2.5 11.5c0-4.8 4-8 9.5-8Z"/>
+            <path class="detail" stroke-width="2.5" d="M8 11.5h.01m3.99 0h.01m3.99 0h.01"/>
+          </svg>
+        </span>チャットで聞く</a>
+    </div>
+  </nav>
 </div>
 
 <script src="data.js"></script>
