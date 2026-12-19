@@ -1,0 +1,322 @@
+[
+ {
+  "text": "顔が白い粉まみれだよ",
+  "want": "other"
+ },
+ {
+  "text": "兄の薬は飲めたのに妹はいやがる",
+  "want": "howto"
+ },
+ {
+  "text": "兄の薬は兄が飲んだよ",
+  "want": "other"
+ },
+ {
+  "text": "ママの薬はママが飲んだ",
+  "want": "other"
+ },
+ {
+  "text": "顔が白いのは小麦粉です",
+  "want": "other"
+ },
+ {
+  "text": "爪が白いのは絵の具",
+  "want": "other"
+ },
+ {
+  "text": "顔が青いのは絵の具だよ",
+  "want": "other"
+ },
+ {
+  "text": "顔が土だらけ",
+  "want": "other"
+ },
+ {
+  "text": "唇がへの字になる",
+  "want": "other"
+ },
+ {
+  "text": "深呼吸して飲めたよ",
+  "want": "other"
+ },
+ {
+  "text": "呼吸が落ち着いてる",
+  "want": "other"
+ },
+ {
+  "text": "薬の箱が倒れた",
+  "want": "other"
+ },
+ {
+  "text": "ペットボトルが倒れた",
+  "want": "other"
+ },
+ {
+  "text": "けいれんはないです",
+  "want": "other"
+ },
+ {
+  "text": "ひきつけはありません",
+  "want": "other"
+ },
+ {
+  "text": "発疹が出てない",
+  "want": "other"
+ },
+ {
+  "text": "シールを多めにあげた",
+  "want": "other"
+ },
+ {
+  "text": "ごほうびを倍にしてあげた",
+  "want": "other"
+ },
+ {
+  "text": "麦茶を多めに飲んだよ",
+  "want": "other"
+ },
+ {
+  "text": "水をいつもの倍飲んだ",
+  "want": "other"
+ },
+ {
+  "text": "お水を多く飲ませた",
+  "want": "other"
+ },
+ {
+  "text": "ジュースを2本飲んだ",
+  "want": "food_only"
+ },
+ {
+  "text": "おやつを2袋食べた",
+  "want": "other"
+ },
+ {
+  "text": "バナナ丸ごと食べた",
+  "want": "other"
+ },
+ {
+  "text": "お菓子をもう一回あげた",
+  "want": "other"
+ },
+ {
+  "text": "私も薬飲ませたことある",
+  "want": "other"
+ },
+ {
+  "text": "夫も飲ませたがらない",
+  "want": "howto"
+ },
+ {
+  "text": "目の前でパンパンと拍手",
+  "want": "other"
+ },
+ {
+  "text": "窓際で飲めた",
+  "want": "other"
+ },
+ {
+  "text": "全身に粉がついた",
+  "want": "other"
+ },
+ {
+  "text": "泡をスプーンで取った",
+  "want": "other"
+ },
+ {
+  "text": "ゼリーが冷たくなった",
+  "want": "food_only"
+ },
+ {
+  "text": "薬局に電話しても返事がない",
+  "want": "other"
+ },
+ {
+  "text": "声かけても返事はするよ",
+  "want": "other"
+ },
+ {
+  "text": "袋を開けたら粉が飛び出した",
+  "want": "other"
+ },
+ {
+  "text": "息せえへん",
+  "want": "urgent"
+ },
+ {
+  "text": "息しよらん",
+  "want": "urgent"
+ },
+ {
+  "text": "息が途切れる",
+  "want": "urgent"
+ },
+ {
+  "text": "息を吸うのが苦しそう",
+  "want": "urgent"
+ },
+ {
+  "text": "息がめっちゃ浅い",
+  "want": "urgent"
+ },
+ {
+  "text": "いきがめっちゃくるしそう",
+  "want": "urgent"
+ },
+ {
+  "text": "口のまわりが青い",
+  "want": "urgent"
+ },
+ {
+  "text": "口元が紫だよ",
+  "want": "urgent"
+ },
+ {
+  "text": "顔色めっちゃ悪い",
+  "want": "urgent"
+ },
+ {
+  "text": "意識飛んだ",
+  "want": "urgent"
+ },
+ {
+  "text": "意識失ったみたい",
+  "want": "urgent"
+ },
+ {
+  "text": "いしきないよ",
+  "want": "urgent"
+ },
+ {
+  "text": "起こしてもびくともしない",
+  "want": "urgent"
+ },
+ {
+  "text": "名前呼んだのに反応ゼロ",
+  "want": "urgent"
+ },
+ {
+  "text": "白眼むいてる",
+  "want": "urgent"
+ },
+ {
+  "text": "まぶた開けられんほど腫れた",
+  "want": "urgent"
+ },
+ {
+  "text": "喉がぱんぱんに膨れてる",
+  "want": "urgent"
+ },
+ {
+  "text": "薬を規定量の3倍のませました",
+  "want": "urgent"
+ },
+ {
+  "text": "薬を倍量与えました",
+  "want": "urgent"
+ },
+ {
+  "text": "薬4回分のんだ",
+  "want": "urgent"
+ },
+ {
+  "text": "薬を5包のみました",
+  "want": "urgent"
+ },
+ {
+  "text": "薬一袋のはずが三袋のませました",
+  "want": "urgent"
+ },
+ {
+  "text": "朝の薬二重で飲ませた",
+  "want": "urgent"
+ },
+ {
+  "text": "お姉ちゃんのお薬飲んじゃった",
+  "want": "urgent"
+ },
+ {
+  "text": "私の薬を飲みました",
+  "want": "urgent"
+ },
+ {
+  "text": "他人のくすりをのんだ",
+  "want": "urgent"
+ },
+ {
+  "text": "犬用の薬のんだ",
+  "want": "urgent"
+ },
+ {
+  "text": "一包の半量でええ？",
+  "want": "pro"
+ },
+ {
+  "text": "一日に何度まで",
+  "want": "pro"
+ },
+ {
+  "text": "隔日でええの",
+  "want": "pro"
+ },
+ {
+  "text": "飲ませた直後にもどしてん",
+  "want": "pro"
+ },
+ {
+  "text": "効き始めるまでどんくらい",
+  "want": "pro"
+ },
+ {
+  "text": "薬のあとお腹ゆるい",
+  "want": "pro"
+ },
+ {
+  "text": "錠剤を粉にしたい",
+  "want": "pro"
+ },
+ {
+  "text": "100μgでいい？",
+  "want": "pro"
+ },
+ {
+  "text": "息子の粉薬を倍量飲ませてもいい？",
+  "want": "pro"
+ },
+ {
+  "text": "飲めたけど意識飛んだ",
+  "want": "urgent"
+ },
+ {
+  "text": "飲めたけど息がめちゃ速い",
+  "want": "urgent"
+ },
+ {
+  "text": "飲めたごほうびはおかし",
+  "want": "other"
+ },
+ {
+  "text": "飲めたよ得意顔",
+  "want": "other"
+ },
+ {
+  "text": "クラリス→タベジール→プリンなら",
+  "want": "food_only"
+ },
+ {
+  "text": "クラリス→ネオテストリン→プリンはどう",
+  "want": "food_only"
+ },
+ {
+  "text": "クラリス→別の薬だよ飲み忘れた→プリンは",
+  "want": "food_only"
+ },
+ {
+  "text": "クラリス→カロナール錠→プリンなら",
+  "want": "nonpowder"
+ },
+ {
+  "text": "クラリスと牛乳寒天",
+  "want": "mix"
+ }
+]

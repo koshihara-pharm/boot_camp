@@ -1,0 +1,242 @@
+[
+ {
+  "text": "飲めた！意識が戻らない",
+  "want": "urgent"
+ },
+ {
+  "text": "飲めたけど唇が急に紫になった",
+  "want": "urgent"
+ },
+ {
+  "text": "息がうまく吸えないよ",
+  "want": "urgent"
+ },
+ {
+  "text": "呼吸が急に弱くなった",
+  "want": "urgent"
+ },
+ {
+  "text": "いきがぜんぜんできん",
+  "want": "urgent"
+ },
+ {
+  "text": "息がしづらそう",
+  "want": "urgent"
+ },
+ {
+  "text": "息がとても浅いです",
+  "want": "urgent"
+ },
+ {
+  "text": "呼吸が乱れてきた",
+  "want": "urgent"
+ },
+ {
+  "text": "唇がだんだん紫になってきた",
+  "want": "urgent"
+ },
+ {
+  "text": "顔が急に真っ白になった",
+  "want": "urgent"
+ },
+ {
+  "text": "意識が戻りません",
+  "want": "urgent"
+ },
+ {
+  "text": "意識がありません助けて",
+  "want": "urgent"
+ },
+ {
+  "text": "意識はないよ",
+  "want": "urgent"
+ },
+ {
+  "text": "何度呼んでも無反応",
+  "want": "urgent"
+ },
+ {
+  "text": "呼びかけに応じません",
+  "want": "urgent"
+ },
+ {
+  "text": "けいれんはないけど意識が戻らない",
+  "want": "urgent"
+ },
+ {
+  "text": "喉の奥が腫れ上がった",
+  "want": "urgent"
+ },
+ {
+  "text": "舌が倍くらいに膨らんだ",
+  "want": "urgent"
+ },
+ {
+  "text": "じんましんが全身に広がってる",
+  "want": "urgent"
+ },
+ {
+  "text": "発疹が体中に広がってきた",
+  "want": "urgent"
+ },
+ {
+  "text": "飲んだ直後に道路に飛び出した",
+  "want": "urgent"
+ },
+ {
+  "text": "急に叫んで家を飛び出してった",
+  "want": "urgent"
+ },
+ {
+  "text": "急に窓によじ登って外に出ようとする",
+  "want": "urgent"
+ },
+ {
+  "text": "お姉ちゃんの粉薬を飲んだことに今気付いた",
+  "want": "urgent"
+ },
+ {
+  "text": "猫用のお薬を舐めました",
+  "want": "urgent"
+ },
+ {
+  "text": "隣の子の薬のんじゃった",
+  "want": "urgent"
+ },
+ {
+  "text": "薬を倍飲ませたが大丈夫かな",
+  "want": "urgent"
+ },
+ {
+  "text": "薬を3包飲んだらしい",
+  "want": "urgent"
+ },
+ {
+  "text": "いつもの3倍も飲んでる",
+  "want": "urgent"
+ },
+ {
+  "text": "クラリス→水に溶かして二重にあげました",
+  "want": "urgent"
+ },
+ {
+  "text": "クラリス→ジュースに混ぜて二重にあげました",
+  "want": "urgent"
+ },
+ {
+  "text": "水に溶かして二重にあげました",
+  "want": "urgent"
+ },
+ {
+  "text": "ジュースに混ぜて二重にあげました",
+  "want": "urgent"
+ },
+ {
+  "text": "ゼリーで二重にあげました",
+  "want": "urgent"
+ },
+ {
+  "text": "プリンに混ぜて二重にあげました",
+  "want": "urgent"
+ },
+ {
+  "text": "薬を2回分水で飲みました",
+  "want": "urgent"
+ },
+ {
+  "text": "薬を倍の量水に溶かして飲ませた",
+  "want": "urgent"
+ },
+ {
+  "text": "薬を倍にしてもいいかな",
+  "want": "pro"
+ },
+ {
+  "text": "薬が全然効いてへん",
+  "want": "pro"
+ },
+ {
+  "text": "残薬を使ってええか",
+  "want": "pro"
+ },
+ {
+  "text": "この粉を錠剤に替えたい",
+  "want": "pro"
+ },
+ {
+  "text": "夜だけ抜いても平気",
+  "want": "pro"
+ },
+ {
+  "text": "飲ませるの明日にずらしていい",
+  "want": "pro"
+ },
+ {
+  "text": "クラリス→今朝牛乳でいい？",
+  "want": "mix"
+ },
+ {
+  "text": "クラリス→今晩ヨーグルトでいい？",
+  "want": "mix"
+ },
+ {
+  "text": "クラリス→昨日夜牛乳でいい？",
+  "want": "mix"
+ },
+ {
+  "text": "クラリス→今夜ヨーグルトでいい？",
+  "want": "mix"
+ },
+ {
+  "text": "クラリス→夕方牛乳でいい？",
+  "want": "mix"
+ },
+ {
+  "text": "クラリス→今度ヨーグルトでいい？",
+  "want": "mix"
+ },
+ {
+  "text": "クラリス→一応牛乳でいい？",
+  "want": "mix"
+ },
+ {
+  "text": "泣かないで飲めた",
+  "want": "other"
+ },
+ {
+  "text": "苦くないって飲めたよ",
+  "want": "other"
+ },
+ {
+  "text": "こぼさず飲めたよ",
+  "want": "other"
+ },
+ {
+  "text": "嫌がらないで飲めました",
+  "want": "other"
+ },
+ {
+  "text": "やっと一人で飲めたね",
+  "want": "other"
+ },
+ {
+  "text": "飲めたか怪しい",
+  "want": "other"
+ },
+ {
+  "text": "飲めたか分からん",
+  "want": "other"
+ },
+ {
+  "text": "飲めたと思いきや拒否",
+  "want": "other"
+ },
+ {
+  "text": "飲めたように見えただけ",
+  "want": "other"
+ },
+ {
+  "text": "息ができてるよ",
+  "want": "other"
+ }
+]

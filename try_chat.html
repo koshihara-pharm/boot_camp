@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>チャットで聞く｜子どものお薬サポート</title>
+<!-- チャットの形で聞けるページ（2026-12-18 に見本として作り、2026-12-19 にユーザーの指示「マージして本番」で本番に出した）。
+     AI は使わない。返すのは data.js にある中身だけ。入れた文字は、どこにも送らない（Clarity も GA4 も入れていない）。 -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
+<style>
+  /* 色と字は index.html と同じ決まり */
+  :root {
+    color-scheme: light;
+    --bg: #fff4f6; --card: #ffffff; --text: #3d2f28; --muted: #6f5f56; --line: #eadfd8; --info: #f8f3ef;
+    --title: #c4611a; --ink: #ad5118; --orange: #f5b783; --orange-soft: #fdf1e6;
+    --accent: #2a6fa3; --good: #2b7d2b; --good-bg: #ebf5e9; --bad: #b33a2e; --bad-bg: #fbe8e5;
+    --font: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    --row-shadow: 0 2px 0 var(--line);
+    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23ad5118' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.2 2 8.4 6 4.2 10'/%3E%3C/svg%3E");
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text); font-family: var(--font);
+    font-size: 17px; font-weight: 500; line-height: 1.6; letter-spacing: 0.02em;
+  }
+  button, input { font: inherit; letter-spacing: inherit; color: inherit; }
+  button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .app { display: flex; flex-direction: column; height: 100dvh; max-width: 560px; margin: 0 auto; }
+  header {
+    flex: none; display: flex; align-items: center; gap: 10px;
+    padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
+    border-bottom: 1px solid var(--line); background: var(--bg);
+  }
+  header a { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 8px 4px; color: var(--accent); font-size: 15px; text-decoration: none; }
+  header h1 { margin: 0; font-size: 19px; font-weight: 700; color: var(--title); }
+
+  /* いつも見える1行。言葉で拾えない急ぎの文があるため（まだ見ていない言い方では、急ぐ言葉の拾いもれがあった） */
+  .always { flex: none; margin: 0; padding: 6px 16px; font-size: 13px; color: var(--muted); border-bottom: 1px solid var(--line); background: var(--bg); }
+  #log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .row { display: flex; gap: 8px; align-items: flex-start; }
+  .row.me { justify-content: flex-end; }
+  .row > img.who { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #fff4dc; object-fit: cover; }
+  .row > .gap { flex: none; width: 40px; }
+  .bubble { max-width: 82%; padding: 10px 14px; border-radius: 18px; background: var(--card); }
+  .row.me .bubble { background: var(--text); color: #ffffff; border-bottom-right-radius: 6px; }
+  .row.bot .bubble { border-top-left-radius: 6px; }
+
+  /* 答えのカード（押せない情報は、枠も影もなし） */
+  .answer { flex: 1; min-width: 0; max-width: 100%; padding: 14px; border-radius: 18px; border-top-left-radius: 6px; background: var(--card); }
+  .answer h2 { margin: 0; font-size: 19px; font-weight: 700; line-height: 1.4; }
+  .answer .with { margin: 2px 0 0; font-size: 15px; color: var(--muted); }
+  .taste { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 15px; }
+  .taste b { margin-right: 2px; font-size: 13px; color: var(--muted); }
+  .taste span { padding: 2px 12px; border-radius: 999px; background: var(--orange-soft); }
+  .group { margin-top: 10px; padding: 10px 12px 12px; border-radius: 14px; }
+  .group h3 { margin: 0 0 8px; font-size: 15px; font-weight: 700; }
+  .g-ok { background: var(--good-bg); } .g-ok h3 { color: var(--good); }
+  .g-bad { background: var(--bad-bg); } .g-bad h3 { color: var(--bad); }
+  .g-none { background: var(--info); } .g-none h3 { color: var(--text); margin: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 8px; border-radius: 999px; background: var(--card); font-size: 15px; }
+  .chip img { flex: none; width: 24px; height: 24px; }
+  .chip.plain { padding-left: 12px; }
+
+  /* 押せるもの: 白い面・枠・下の影・右の「›」 */
+  .open {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 48px;
+    margin-top: 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px;
+    background: var(--card); box-shadow: var(--row-shadow); font-weight: 700; text-align: left; text-decoration: none; color: var(--text);
+  }
+  .open::after { content: ""; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--orange-soft) var(--chevron) center / 12px no-repeat; }
+  .answer h3.kind { margin: 14px 0 8px; font-size: 15px; font-weight: 700; color: var(--muted); }
+  .kind-picks { display: flex; flex-wrap: wrap; gap: 8px; }
+  /* 足してほしいと伝えるリンク: index.html と同じ、青い小さい文字のリンク（ボタンにしない） */
+  .req { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; font-size: 15px; color: var(--accent); text-underline-offset: 4px; }
+  .picks { display: flex; flex-wrap: wrap; gap: 8px; padding-left: 48px; }
+  .pick {
+    min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px;
+    background: var(--card); box-shadow: var(--row-shadow); font-size: 16px;
+  }
+
+  form {
+    flex: none; display: flex; gap: 8px; align-items: center;
+    padding: 10px max(12px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
+    border-top: 1px solid var(--line); background: var(--bg);
+  }
+  form input {
+    flex: 1; min-width: 0; height: 52px; padding: 0 18px; border: 2px solid var(--line); border-radius: 999px; background: var(--card); font-size: 17px;
+  }
+  form input:focus { outline: none; border-color: #e8893a; box-shadow: 0 0 0 4px rgb(245 183 131 / 0.45); }
+  form input::placeholder { color: #7d6c61; opacity: 1; }
+  form button {
+    flex: none; height: 52px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--ink); color: #ffffff; font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <a href="index.html">← トップ</a>
+    <h1>チャットで聞く</h1>
+  </header>
+  <!-- 【薬剤師の確認待ち】この1行を出すか、言葉をどうするかは、薬剤師（ユーザー）が決める -->
+  <p class="always">急な体の変化は、すぐに医師・薬剤師へ</p>
+  <noscript><p style="margin:16px;padding:14px;border-radius:14px;background:#fbe8e5;color:#b33a2e;font-weight:700">この開き方では、送れません。<a href="index.html" style="color:#2a6fa3">トップへ</a></p></noscript>
+  <div id="log" role="log" aria-live="polite"></div>
+  <form id="f" autocomplete="off">
+    <input id="t" type="text" inputmode="text" enterkeyhint="send" aria-label="聞きたいこと" placeholder="例: クラリス ヨーグルト">
+    <button type="submit">送る</button>
+  </form>
+</div>
+
+<script src="data.js"></script>
+<script src="chat_words.js"></script>
+<script src="chat_brain.js"></script>
+<script>
+(() => {
+  "use strict";
+  // 文を読むしくみ（chat_brain.js）。言葉の一覧は chat_words.js。ここは、答えを画面に出すだけ
+  const brain = createChatBrain({ DRUGS, PREPARING, FACTS, KINDS, DISEASES }, CHAT_WORDS);
+  const state = { last: null, waiting: "", age: null };
+
+  const log = document.getElementById("log");
+  const form = document.getElementById("f");
+  const input = document.getElementById("t");
+
+  function el(tag, attrs = {}, kids = []) {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === "text") n.textContent = v; else n.setAttribute(k, v);
+    }
+    for (const c of [].concat(kids)) if (c) n.append(c);
+    return n;
+  }
+
+  // ---- 画面に出す部品 ----
+  function scrollEnd() { log.scrollTop = log.scrollHeight; }
+  function sayMe(text) {
+    log.append(el("div", { class: "row me" }, el("div", { class: "bubble", text })));
+    scrollEnd();
+  }
+  const who = () => el("img", { class: "who", src: "img/usagi_oyako.webp", alt: "" });
+  function sayBot(node) {
+    const body = typeof node === "string" ? el("div", { class: "bubble", text: node }) : node;
+    log.append(el("div", { class: "row bot" }, [who(), body]));
+    scrollEnd();
+  }
+  function pickBox(labels, onPick, cls) {
+    const box = el("div", { class: cls });
+    labels.forEach((label) => {
+      const b = el("button", { type: "button", class: "pick", text: label });
+      b.addEventListener("click", () => onPick(label));
+      box.append(b);
+    });
+    return box;
+  }
+  function picks(labels, onPick) { log.append(pickBox(labels, onPick, "picks")); scrollEnd(); }
+  const openLink = (text, href) => el("a", { class: "open", href, text });
+  // 足してほしい薬を伝える Google フォーム（index.html の REQUEST_FORM_URL と同じ。サイトからは何も送らず、親がフォームに自分で書く）
+  const REQUEST_FORM_URL = "https://forms.gle/JKRdDqQm42yJHnuJ8";
+  const requestLink = () => el("a", { class: "req", href: REQUEST_FORM_URL, target: "_blank", rel: "noopener", text: "この薬を足してほしいと伝える（Google フォーム）" });
+  const card = (parts) => el("div", { class: "answer" }, parts);
+  const note = (text) => el("div", { class: "group g-none" }, el("h3", { text }));
+  const gap = () => el("div", { style: "height:10px" });
+
+  const FOOD_ICON = {
+    "アイスクリーム": "ice-cream", "プリン": "custard", "牛乳": "glass-of-milk", "お茶": "teacup", "ヨーグルト": "bowl-with-spoon",
+    "りんごジュース": "red-apple", "オレンジジュース": "tangerine", "スポーツ飲料": "cup-with-straw",
+    "ココア": "chocolate-bar", "乳酸菌飲料": "beverage-box", "チョコレートアイス": "ice-cream", "いちご味ヨーグルト": "bowl-with-spoon",
+    "ピーチジュース": "beverage-box", "練乳": "glass-of-milk", "バニラアイス": "ice-cream", "のりの佃煮": "rice-ball",
+    "はとむぎきなこ": "beans", "いちごジャム": "strawberry", "メープルシロップ": "maple-leaf",
+  };
+  function foodChip(food) {
+    const src = FOOD_IMG[food] ? "img/food/" + FOOD_IMG[food] + ".png" : FOOD_ICON[food] ? "img/fluent/" + FOOD_ICON[food] + ".svg" : null;
+    return el("span", { class: "chip" + (src ? "" : " plain") }, [src ? el("img", { src, alt: "" }) : null, food]);
+  }
+  const LABEL = { easy: ["◎ 混ぜると飲みやすい", "g-ok"], good: ["○ 混ぜても大丈夫", "g-ok"], avoid: ["× 混ぜないほうがいい", "g-bad"] };
+  const foodBox = (kind, foods) => el("div", { class: "group " + LABEL[kind][1] }, [el("h3", { text: LABEL[kind][0] }), el("div", { class: "chips" }, foods.map(foodChip))]);
+  const drugHref = (a) => "index.html#drug-" + a.i + (a.viaGeneric ? "-g" : "");
+
+  // ---- 答えのカード ----
+  // 薬: 味、◎、×、薬の画面へ
+  function drugCard(a) {
+    const d = DRUGS[a.i], f = FACTS[d.name];
+    const parts = [el("h2", { text: d.name })];
+    // 一般名で当たったときは、製品ごとの味を出さない（index.html と同じ決まり）
+    const taste = a.viaGeneric ? null : (f && f.taste) || d.taste;
+    if (taste) parts.push(el("div", { class: "taste" }, [el("b", { text: "味" }), ...taste.split("・").map((x) => el("span", { text: x }))]));
+    if (f) {
+      if (brain.foodsOf(f.easy).length) parts.push(foodBox("easy", brain.foodsOf(f.easy)));
+      if (brain.foodsOf(f.avoid).length) parts.push(foodBox("avoid", brain.foodsOf(f.avoid)));
+    }
+    parts.push(openLink("この薬の画面を開く", drugHref(a)));
+    return card(parts);
+  }
+  // 薬 ＋ 食べ物: 資料にある食べ物だけ答える。ない食べ物は、推測しない
+  function mixCard(a) {
+    const d = DRUGS[a.i], f = FACTS[d.name];
+    const parts = [el("h2", { text: d.name })];
+    for (const kind of ["easy", "good", "avoid"]) {
+      const fs = a.rows.filter((r) => r.mark === kind).map((r) => r.food);
+      if (fs.length) parts.push(foodBox(kind, fs));
+    }
+    if (a.unknown.length) parts.push(note("「" + a.unknown.join("」「") + "」は、資料にありません。薬剤師に聞いてください。"));
+    // 資料にない食べ物だけを聞かれたときは、行き止まりにしないよう、この薬の ◎ を出す
+    // 聞かれた食べ物の答えと見まちがえないよう、ひとこと置いてから出す
+    if (a.rows.length === 0 && f && brain.foodsOf(f.easy).length) parts.push(el("p", { class: "with", text: "資料にある食べ物は、こちらです。" }), foodBox("easy", brain.foodsOf(f.easy)));
+    parts.push(openLink("この薬の画面を開く", drugHref(a)));
+    return card(parts);
+  }
+  const pickDrug = (name) => { sayMe(name); show(brain.reply(name, state)); };
+  const drugsOfKind = (k) => (KINDS[k] ? KINDS[k].drugs : []).filter((n) => DRUGS.some((d) => d.name === n));
+  // 病気: サイトに入っている薬を、種類ごとに並べる。どの薬が出るかを決めるのではない（data.js の DISEASES の決まり）
+  function diseaseCard(x) {
+    const parts = [el("h2", { text: "「" + x.name + "」でよく出る粉薬" })];
+    for (const k of x.kinds) {
+      if (!KINDS[k] || drugsOfKind(k).length === 0) continue;
+      parts.push(el("h3", { class: "kind", text: KINDS[k].label }), pickBox(drugsOfKind(k), pickDrug, "kind-picks"));
+    }
+    return card(parts);
+  }
+  const listCard = (title, names) => card([el("h2", { text: title }), gap(), pickBox(names, pickDrug, "kind-picks")]);
+  // 薬の名前が分からないとき: 種類を並べる（tan は中耳炎のときだけの種類なので、並べない）
+  function kindsCard() {
+    const byLabel = Object.fromEntries(Object.keys(KINDS).filter((k) => k !== "tan").map((k) => [KINDS[k].label, k]));
+    return card([el("h2", { text: "薬の種類" }), gap(), pickBox(Object.keys(byLabel), (label) => { sayMe(label); sayBot(listCard(label, drugsOfKind(byLabel[label]))); }, "kind-picks")]);
+  }
+  function howtoCard(flow) {
+    const parts = [el("h2", { text: flow.label + "の飲ませ方" })];
+    flow.groups.forEach((g) => parts.push(el("div", { class: "group g-none" }, [
+      el("h3", { text: g.label }),
+      el("div", { class: "chips", style: "margin-top:8px" }, g.items.filter((k) => METHODS[k]).map((k) => el("span", { class: "chip plain", text: METHODS[k].title }))),
+    ])));
+    parts.push(openLink("飲ませ方を開く", "index.html#howto"));
+    return card(parts);
+  }
+  function askAge() {
+    input.placeholder = "例: 2歳";
+    sayBot("お子さんは何歳ですか？");
+    picks(AGE_FLOWS.map((x) => x.label), (label) => {
+      const flow = AGE_FLOWS.find((x) => x.label === label);
+      if (!flow) return;
+      state.age = flow.age;
+      sayMe(label);
+      sayBot(howtoCard(flow));
+    });
+  }
+  const showHowto = (age) => { const flow = AGE_FLOWS.find((x) => x.age === age); if (flow) sayBot(howtoCard(flow)); else askAge(); };
+  const offerHowto = () => picks(["飲ませ方を見る"], (label) => { sayMe(label); showHowto(state.age); });
+
+  // 薬の名前がないときの案内: 名前を入れてもらうか、種類から選ぶか、飲ませ方へ（行き止まりにしない）
+  const GUIDE = {
+    taste: "どの薬ですか？ 名前を入れるか、下から選べます。",
+    food: "どの薬ですか？ 名前を入れるか、下から選べます。",
+    color: "粉の色だけでは、分かりません。薬袋の名前を入れてください。",
+    disease: "その病気の薬の一覧は、まだありません。薬袋の名前を入れてください。",
+    nonpowder: "粉薬のことだけ、答えられます。薬袋の名前を入れてください。",
+    about: "薬の名前を入れると、味と、混ぜていい食べ物が分かります。",
+    hello: "こんにちは。薬の名前か、困っていることを書いてください。",
+    unknown: "分かりませんでした。薬の名前を入れるか、下から選べます。",
+  };
+  function guide(why) {
+    input.placeholder = "例: クラリス";
+    sayBot(GUIDE[why] || GUIDE.unknown);
+    picks(["薬の種類から選ぶ", "飲ませ方を見る"], (label) => {
+      sayMe(label);
+      if (label === "飲ませ方を見る") showHowto(state.age); else sayBot(kindsCard());
+    });
+  }
+
+  // ---- 答えの種類ごとに、画面に出す ----
+  function show(a) {
+    // 入力の例: 薬が決まったときだけ、食べ物を続けて聞く例にする
+    input.placeholder = a.type === "drug" || a.type === "mix" ? "例: ヨーグルトは？" : "例: クラリス";
+    switch (a.type) {
+      case "pro":
+        sayBot(a.urgent ? "すぐに、医師・薬剤師に連絡してください。" : "それは、医師・薬剤師に聞いてください。");
+        // 「吐いた」「飲まない」の話もあるときは、行き止まりにしないよう、飲ませ方へ行けるようにする
+        if (a.offerHowto) offerHowto();
+        return;
+      case "nonpowder": return guide("nonpowder");
+      case "combo":
+        return sayBot(card([el("h2", { text: "いっしょに出た薬で、混ぜていい食べ物" }), openLink("薬を選ぶ画面を開く", "index.html#combo")]));
+      case "choose": {
+        sayBot(a.confirm ? "この薬ですか？" : "どの薬ですか？");
+        const names = a.hits.map((h) => DRUGS[h.i].name);
+        // どの候補でもないときのために、いつも「ちがう」を出す。押したら、話していた薬も取り消す
+        return picks([...names, "ちがう"], (name) => {
+          if (name === "ちがう") { sayMe(name); state.waiting = ""; state.last = null; return guide("unknown"); }
+          pickDrug(name);
+        });
+      }
+      case "drug": sayBot(drugCard(a)); if (a.offerHowto) offerHowto(); return;
+      case "mix": return sayBot(mixCard(a));
+      case "preparing": return sayBot(card([el("h2", { text: a.name + "は、準備中です" }), el("p", { class: "with", text: "薬剤師に聞いてください。" }), requestLink()]));
+      case "notfound":
+        sayBot(card([el("h2", { text: "「" + a.word + "」は、見つかりませんでした" }), openLink("薬の一覧を見る", "index.html#list"), requestLink()]));
+        if (a.offerHowto) offerHowto();
+        return;
+      case "milk": return sayBot(card([el("h2", { text: "粉ミルクには、混ぜないでください" }), openLink("飲ませ方を開く", "index.html#howto")]));
+      case "water": return sayBot(card([el("h2", { text: "まずは、少しの水で" }), openLink("飲ませ方を開く", "index.html#howto")]));
+      case "jelly": {
+        const tip = HOWTO.find((x) => x.title === "服薬ゼリーで包む");
+        if (!tip) return showHowto(state.age);
+        return sayBot(card([el("h2", { text: tip.title }), el("p", { class: "with", text: tip.body }), openLink("飲ませ方を開く", "index.html#howto")]));
+      }
+      case "store": return sayBot(TIP_JUST_BEFORE);
+      case "disease": return a.names.forEach((n) => sayBot(diseaseCard(DISEASES.find((x) => x.name === n))));
+      case "kind": return sayBot(listCard(KINDS[a.key].label, drugsOfKind(a.key)));
+      case "kampo": return sayBot(listCard("漢方", DRUGS.filter((d) => d.name.includes("（漢方）")).map((d) => d.name)));
+      case "howto":
+        if (a.sos) sayBot("毎日、おつかれさまです。");
+        return showHowto(a.age);
+      case "say": return sayBot(a.key === "praise" ? "よかったです！" : "お大事にしてください。");
+      default: return guide(a.why);
+    }
+  }
+
+  function send(text) {
+    const v = text.trim();
+    if (!v) return;
+    sayMe(v);
+    show(brain.reply(v, state));
+  }
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const v = input.value;
+    input.value = "";
+    send(v);
+  });
+
+  // ---- はじまり ----
+  sayBot("薬の名前か、困っていることを書いてください。");
+  picks(["クラリスが苦い", "アイスに混ぜていい？", "飲ませ方が分からない"], send);
+})();
+</script>
+</body>
+</html>

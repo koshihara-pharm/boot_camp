@@ -133,6 +133,8 @@
   input[type="search"]::placeholder { color: #7d6c61; opacity: 1; }
   .search-help { margin: 8px 0 0 18px; font-size: 14px; line-height: 1.5; color: var(--muted); }
   .list-link { display: inline-flex; align-items: center; min-height: 44px; margin: 2px 0 0 18px; font-size: 15px; color: var(--accent); text-underline-offset: 4px; }
+  /* チャットで聞く（try_chat.html）への入口。QR のリンクと同じ行にならないよう、1行に1つにする */
+  a.list-link.chat-link { display: flex; width: fit-content; margin-top: 14px; }
   button.list-link { margin: 14px 0 0 18px; padding: 0; border: 0; background: none; text-decoration: underline; }
   .worry-hint { margin: 10px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--orange-soft); color: var(--ink); font-size: 15px; font-weight: 700; }
   .worry-hint:empty { display: none; }
@@ -376,6 +378,8 @@
       <div class="lace" aria-hidden="true"></div>
       </div>
       <!-- ほかの親にサイトを教えるときに、QRコードを見せる。形は「薬の一覧を見る」と同じ小さいリンク（2026-11-05 ユーザーと決定。計画は html-plan）。QR の中身は ?from=qr つきの URL（docs/26） -->
+      <!-- チャットで聞くページへの入口（2026-12-18 に見本として作り、2026-12-19 にユーザーの指示で本番に出した）。形は「薬の一覧を見る」と同じ小さいリンク -->
+      <a class="list-link chat-link" href="try_chat.html">チャットで聞く</a>
       <button type="button" class="list-link" id="open-qr"><img class="bi" src="img/fluent/mobile-phone.svg" alt="" aria-hidden="true">このサイトをQRコードで教える</button>
       <!-- ブックマークした薬と最近見た薬（FB 15-2。2026-11-07 ユーザーと決定）。トップが見にくくならないよう「お困りごと」の下に置く -->
       <!-- ブックマークした薬は見出しつきでいつも出し、最近見た薬は閉じた形にして、押すと開く。どちらも薬の名前だけ。同じ薬が両方に出てもよい -->
@@ -469,6 +473,7 @@
 <script>
 
   // ---- 小さな道具 ----
+
   function el(tag, attrs = {}, children = []) {
     const node = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
