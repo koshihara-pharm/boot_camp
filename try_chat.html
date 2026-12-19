@@ -266,7 +266,8 @@
   // 薬: 味、◎、×、薬の画面へ
   function drugCard(a) {
     const d = DRUGS[a.i], f = FACTS[d.name];
-    const parts = [el("h2", { text: d.name })];
+    const gen = a.viaGeneric && d.generic && d.genericForm && !d.name.includes(d.generic);
+    const parts = gen ? [el("h2", { text: d.generic + d.genericForm }), el("p", { class: "with", text: d.name + (d.notOriginal ? "" : "（先発品）") + "の情報です。" })] : [el("h2", { text: d.name })];
     // 一般名で当たったときは、製品ごとの味を出さない（index.html と同じ決まり）
     const taste = a.viaGeneric ? null : (f && f.taste) || d.taste;
     if (taste) parts.push(el("div", { class: "taste" }, [el("b", { text: "味" }), ...taste.split("・").map((x) => el("span", { text: x }))]));
@@ -293,7 +294,8 @@
     return card(parts);
   }
   const pickDrug = (name) => { sayMe(name); show(brain.reply(name, state)); };
-  const drugsOfKind = (k) => (KINDS[k] ? KINDS[k].drugs : []).filter((n) => DRUGS.some((d) => d.name === n));
+  // 製品名のすぐ下に、一般名の名前の後発品（例: オセルタミビルドライシロップ）も並べる。薬袋がジェネリックの名前の親も見つけられるように（2026-12-19 ユーザーの指摘「インフルでオセルタミビルが出てこない」。並べる決まりはトップの検索と同じ）
+  const drugsOfKind = (k) => [...new Set((KINDS[k] ? KINDS[k].drugs : []).flatMap((n) => { const d = DRUGS.find((x) => x.name === n); if (!d) return []; return d.generic && d.genericForm && !d.name.includes(d.generic) ? [n, d.generic + d.genericForm] : [n]; }))];
   // 病気: サイトに入っている薬を、種類ごとに並べる。どの薬が出るかを決めるのではない（data.js の DISEASES の決まり）
   function diseaseCard(x) {
     const parts = [el("h2", { text: "「" + x.name + "」でよく出る粉薬" })];

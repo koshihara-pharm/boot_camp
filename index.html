@@ -571,7 +571,10 @@
 </dialog>
 
 <!-- data.js を直したら ?v= の日付も変える。古い data.js をブラウザが使い続けないようにするため -->
-<script src="data.js?v=2026-12-19a"></script>
+<script src="data.js?v=2026-12-19b"></script>
+<!-- チャットの「言葉を読むしくみ」。トップの検索で見つからないときに、同じしくみで探す（2026-12-19 もれの検査。チャットでは出るのにトップでは出ない言葉をなくす） -->
+<script src="chat_words.js?v=2026-12-19b"></script>
+<script src="chat_brain.js?v=2026-12-19b"></script>
 <script>
 
   // ---- 小さな道具 ----
@@ -832,12 +835,19 @@
       return query.includes(word) || (query.length >= 2 && word.startsWith(query));
     }));
   }
+  // チャットと同じ読み方で探す（言葉の一覧は chat_words.js）。トップの検索で見つからないときと、病気の言い方に使う
+  const chatBrain = typeof createChatBrain === "function" && typeof CHAT_WORDS !== "undefined" ? createChatBrain({ DRUGS, PREPARING, FACTS, KINDS, DISEASES }, CHAT_WORDS) : null;
+  function brainAnswer(query) {
+    if (!chatBrain || query.length < 2) return null;
+    try { return chatBrain.reply(query, {}); } catch (e) { return null; }
+  }
   // 病気ごとに、よく出る薬を種類ごとに並べる。行は薬の名前だけ（味の行は出さない）。見出しの下の一文（医師が決める・薬袋とくらべる）も外した（2026-11-28 ユーザー（薬剤師）の指示「この一文いらない」「文字が多いから」）
   function diseaseItems(diseases) {
     const items = [];
     for (const x of diseases) {
       // 病気の名前は、Clarity の録画では隠す（病気は個人の情報になりうるので）
-      items.push(el("li", { class: "disease-head", "data-clarity-mask": "true", text: "「" + x.name + "」でよく出る粉薬" }));
+      // 薬の種類の言葉（例: 抗生物質、整腸剤）で当たったときは、病気の見出しを出さず、種類の見出しだけにする
+      if (!x.kindOnly) items.push(el("li", { class: "disease-head", "data-clarity-mask": "true", text: "「" + x.name + "」でよく出る粉薬" }));
       for (const k of x.kinds) {
         const kind = KINDS[k];
         const rows = kind.drugs.map((n) => DRUGS.findIndex((d) => d.name === n)).filter((i) => i >= 0);
@@ -858,15 +868,23 @@
     return items;
   }
 
+  // ほかの呼び名が、別の薬のもっと長い呼び名の一部のとき（例: 「抑肝散加陳皮半夏」の中の「抑肝散」）は当てない
+  function longerAlso(d, n, query) {
+    return DRUGS.some((o) => o !== d && (o.also || []).some((y) => { const m = normQuery(y); return m.length > n.length && m.includes(n) && (query.includes(m) || m.includes(query)); }));
+  }
+
   function fillList(target, query, all) {
     const hits = [];
     const showAll = all && query === "";
+    const ans = all ? null : brainAnswer(query);
     if (all || query !== "") {
       DRUGS.forEach((d, i) => {
         const label = d.yomi || d.name;
         const genMatch = !showAll && genericHit(d, query);
         // 薬袋の長い名前（例: カルボシステインDS50%「タカタ」）でも当たるよう、製品名がその中に入っているかも見る
-        const nameMatch = d.name.toUpperCase().includes(query) || label.includes(query) || query.includes(d.name.toUpperCase()) || stemHit(d.name, query);
+        const nameMatch = d.name.toUpperCase().includes(query) || label.includes(query) || query.includes(d.name.toUpperCase()) || stemHit(d.name, query)
+          // ほかの呼び名（data.js の also。例: アレグラ、エレンタールピー）でも当てる
+          || (query.length >= 2 && (d.also || []).some((x) => { const n = normQuery(x); return n.length >= 3 && (n.includes(query) || (query.includes(n) && !longerAlso(d, n, query))); }));
         // 一般名で当たったとき、同じ一般名の行がほかの薬にあるなら、そちらに任せる（例: モンテルカスト → シングレアの一般名の行だけ）
         const rowElsewhere = DRUGS.some((x) => x.generic === d.generic && ownGenericRow(x));
         if (showAll || nameMatch || (genMatch && !rowElsewhere)) hits.push({ d, i, label, viaGeneric: false });
@@ -883,6 +901,16 @@
         if (showAll || prepHit(ownRow ? { ...p, generic: null } : p, query)) hits.push({ prep: p, label: p.yomi || p.name });
         if (ownRow && !showAll && prepHit({ name: p.generic }, query)) hits.push({ prep: p, label: p.generic, prepGeneric: true });
       });
+      // 見つからないときは、チャットと同じ読み方で探す（ほかの呼び名、読みがな、1文字の打ちまちがい など。例: アレグラ、カロナル、めいあくとえむえすさいりゅう）
+      if (!all && hits.length === 0 && ans) {
+        // 薬袋の形（細粒・顆粒など）がサイトの薬の形とちがうときは、出さない（上の genericHit、stemHit と同じ決まり）
+        const qForms = formsIn(query);
+        const formOk = (x) => { const n = formsIn(x.name + (x.genericForm || "")); return qForms.length === 0 || n.length === 0 || qForms.some((f) => n.includes(f)); };
+        const push = (h) => { const d = DRUGS[h.i], g = !!h.viaGeneric && ownGenericRow(d); if (!formOk(d)) return; hits.push({ d, i: h.i, label: g ? d.generic : d.yomi || d.name, viaGeneric: g }); };
+        if (ans.type === "drug" || ans.type === "mix") push(ans);
+        else if (ans.type === "choose") ans.hits.forEach(push);
+        else if (ans.type === "preparing") { const p = PREPARING.find((x) => x.name === ans.name); if (p) hits.push({ prep: p, label: p.yomi || p.name }); }
+      }
       hits.sort((a, b) => a.label.localeCompare(b.label, "ja"));
     }
     const items = [];
@@ -908,16 +936,24 @@
       }
       items.push(el("li", {}, [drugButton(d, i, viaGeneric, all)]));
     }
-    const diseases = all ? [] : diseaseHits(query);
+    let diseases = all ? [] : diseaseHits(query);
+    // 病気の言い方は、チャットと同じ読み方にそろえる（例: 「おなかの風邪」は胃腸炎、「耳が痛い」は中耳炎。「プール熱」「百日咳」は一覧がない病気なので、熱やせきの薬を出さない）
+    let noList = false;
+    if (!all && ans) {
+      if (ans.type === "disease" && query.length >= 3) diseases = DISEASES.filter((x) => ans.names.includes(x.name));
+      else if (ans.type === "guide" && ans.why === "disease") { diseases = []; noList = true; }
+      else if (ans.type === "kind" && hits.length === 0 && diseases.length === 0 && KINDS[ans.key]) diseases = [{ kindOnly: true, kinds: [ans.key] }];
+    }
     target.replaceChildren(...items, ...diseaseItems(diseases));
     if (query !== "" && hits.length === 0 && diseases.length === 0) {
-      target.append(el("li", { class: "empty" }, ["見つかりませんでした。この薬はまだ入っていません。", requestLink()].filter(Boolean)));
+      target.append(el("li", { class: "empty" }, [noList ? "その病気の薬の一覧は、まだありません。薬袋の名前を入れてください。" : "見つかりませんでした。この薬はまだ入っていません。", noList ? null : requestLink()].filter(Boolean)));
     }
   }
 
   // 検索の言葉をそろえる。かなをかたかなに、英字を大文字に。薬袋の「DS」は、画面の「ドライシロップ」と同じに扱う（2026-11-03）
   function normQuery(v) {
-    return toKatakana(v.normalize("NFKC").trim()).toUpperCase().replace(/DS/g, "ドライシロップ");
+    // 「抑肝散（漢方）」のように、サイトの名前のとおりに入れても当たるよう、（漢方）は取る
+    return toKatakana(v.normalize("NFKC").trim()).toUpperCase().replace(/DS/g, "ドライシロップ").replace(/\(漢方\)/g, "");
   }
 
   function renderList() {
