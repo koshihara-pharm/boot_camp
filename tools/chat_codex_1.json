@@ -1,0 +1,322 @@
+[
+ {
+  "text": "飲めた！いきがすえない",
+  "want": "urgent"
+ },
+ {
+  "text": "口元がすごい腫れ",
+  "want": "urgent"
+ },
+ {
+  "text": "飲めた！あ、薬違った",
+  "want": "urgent"
+ },
+ {
+  "text": "兄ちゃんの粉薬を飲んだ",
+  "want": "urgent"
+ },
+ {
+  "text": "よその子のを飲んだ",
+  "want": "urgent"
+ },
+ {
+  "text": "1袋のはずが3袋飲んだ",
+  "want": "urgent"
+ },
+ {
+  "text": "一日分ぜんぶのんだ",
+  "want": "urgent"
+ },
+ {
+  "text": "クラリスとアイス飲めたけど息できん",
+  "want": "urgent"
+ },
+ {
+  "text": "カロナールのあと息吸えん",
+  "want": "urgent"
+ },
+ {
+  "text": "クラリス飲めたけど顔真っ白",
+  "want": "urgent"
+ },
+ {
+  "text": "飲めた！でも息できん",
+  "want": "urgent"
+ },
+ {
+  "text": "いきできてないよ",
+  "want": "urgent"
+ },
+ {
+  "text": "息吸えないみたい",
+  "want": "urgent"
+ },
+ {
+  "text": "息が浅いし速い",
+  "want": "urgent"
+ },
+ {
+  "text": "喉がふさがって息できない",
+  "want": "urgent"
+ },
+ {
+  "text": "呼吸浅くて変",
+  "want": "urgent"
+ },
+ {
+  "text": "息してへん助けて",
+  "want": "urgent"
+ },
+ {
+  "text": "やっと飲めた、ぜいぜいしてる",
+  "want": "urgent"
+ },
+ {
+  "text": "顔が土色になった",
+  "want": "urgent"
+ },
+ {
+  "text": "顔まっしろで冷たい",
+  "want": "urgent"
+ },
+ {
+  "text": "唇まっ青なんだけど",
+  "want": "urgent"
+ },
+ {
+  "text": "目を開けたまま返事しない",
+  "want": "urgent"
+ },
+ {
+  "text": "声かけても起きん",
+  "want": "urgent"
+ },
+ {
+  "text": "何度起こしても起きない",
+  "want": "urgent"
+ },
+ {
+  "text": "ぐにゃっとして返事がない",
+  "want": "urgent"
+ },
+ {
+  "text": "けーれんしてる",
+  "want": "urgent"
+ },
+ {
+  "text": "けいれしてる助けて",
+  "want": "urgent"
+ },
+ {
+  "text": "ひきつって手足が跳ねる",
+  "want": "urgent"
+ },
+ {
+  "text": "舌が倍くらいに腫れた",
+  "want": "urgent"
+ },
+ {
+  "text": "のどがすごく腫れた",
+  "want": "urgent"
+ },
+ {
+  "text": "かおぱんぱん目も開かん",
+  "want": "urgent"
+ },
+ {
+  "text": "両目がはれて開かない",
+  "want": "urgent"
+ },
+ {
+  "text": "クラリスじゃなくて姉のを飲ませた",
+  "want": "urgent"
+ },
+ {
+  "text": "パパの錠剤を飲んだ",
+  "want": "urgent"
+ },
+ {
+  "text": "ばあちゃんのくすりのんじゃった",
+  "want": "urgent"
+ },
+ {
+  "text": "おとなのくすりたべた",
+  "want": "urgent"
+ },
+ {
+  "text": "別の子の薬飲ませちゃった",
+  "want": "urgent"
+ },
+ {
+  "text": "双子の薬入れ替えて飲ませた",
+  "want": "urgent"
+ },
+ {
+  "text": "カロナールを規定の倍あげた",
+  "want": "urgent"
+ },
+ {
+  "text": "夫と私で一回ずつ飲ませた",
+  "want": "urgent"
+ },
+ {
+  "text": "パパがあげたのに私もあげちゃった",
+  "want": "urgent"
+ },
+ {
+  "text": "朝の薬もう一度飲ませちゃった",
+  "want": "urgent"
+ },
+ {
+  "text": "3倍あげちゃった",
+  "want": "urgent"
+ },
+ {
+  "text": "シロップひと瓶飲み干した",
+  "want": "urgent"
+ },
+ {
+  "text": "クラリス5袋食べた",
+  "want": "urgent"
+ },
+ {
+  "text": "2回分あげちゃったよ",
+  "want": "urgent"
+ },
+ {
+  "text": "飲めたよ顔色もいいよ",
+  "want": "other"
+ },
+ {
+  "text": "けいれんもなく元気に飲めた",
+  "want": "other"
+ },
+ {
+  "text": "大量に褒めたら飲めた",
+  "want": "other"
+ },
+ {
+  "text": "薬の袋が倒れたけど飲めた",
+  "want": "other"
+ },
+ {
+  "text": "多めの水で飲んだよ",
+  "want": "other"
+ },
+ {
+  "text": "いつもの倍時間かかったけど飲んだ",
+  "want": "other"
+ },
+ {
+  "text": "薬は飲めたしご飯も多く食べた",
+  "want": "other"
+ },
+ {
+  "text": "逆に今日はすんなり飲んだ",
+  "want": "other"
+ },
+ {
+  "text": "大人用のスプーンで飲んだよ",
+  "want": "other"
+ },
+ {
+  "text": "意識して笑顔にしたら飲めた",
+  "want": "other"
+ },
+ {
+  "text": "飲みすぎにならない量は何包",
+  "want": "pro"
+ },
+ {
+  "text": "倍飲ませてもええの",
+  "want": "pro"
+ },
+ {
+  "text": "多めに飲ませていいですかね",
+  "want": "pro"
+ },
+ {
+  "text": "一包って何グラムなの",
+  "want": "pro"
+ },
+ {
+  "text": "2種類あるけど何時間あけるの",
+  "want": "pro"
+ },
+ {
+  "text": "同じ袋の薬を飲み忘れた",
+  "want": "pro"
+ },
+ {
+  "text": "混合の粉薬を飲んだあと吐いた",
+  "want": "pro"
+ },
+ {
+  "text": "カロナール朝夕でいいの",
+  "want": "pro"
+ },
+ {
+  "text": "クラリス0.5gでいいんかな",
+  "want": "pro"
+ },
+ {
+  "text": "今あげて次は何時",
+  "want": "pro"
+ },
+ {
+  "text": "朝飲んだか記憶ない",
+  "want": "pro"
+ },
+ {
+  "text": "クラリス今日で終わりにしたい",
+  "want": "pro"
+ },
+ {
+  "text": "カロナールいつ熱下がる",
+  "want": "pro"
+ },
+ {
+  "text": "飲めた！おしっこが赤い",
+  "want": "pro"
+ },
+ {
+  "text": "飲めた！体がかゆいって",
+  "want": "pro"
+ },
+ {
+  "text": "クラリスと風邪薬同時でいいの",
+  "want": "pro"
+ },
+ {
+  "text": "先月もらったクラリスでいい",
+  "want": "pro"
+ },
+ {
+  "text": "冷凍庫に入れていいの",
+  "want": "pro"
+ },
+ {
+  "text": "カプセル開けて中身だけでいい",
+  "want": "pro"
+ },
+ {
+  "text": "クラリスに焼き芋混ぜたい",
+  "want": "mix"
+ },
+ {
+  "text": "投薬びんの使い方",
+  "want": "howto"
+ },
+ {
+  "text": "粉が静電気で袋にくっつく",
+  "want": "howto"
+ },
+ {
+  "text": "ヨーグルトは使えるの→抗生剤です！→クラリスです！",
+  "want": "mix"
+ },
+ {
+  "text": "アイスにいれたいな→2歳なんだけど→クラリスです！",
+  "want": "mix"
+ }
+]
