@@ -54,6 +54,15 @@ const CASES = [
   ["おなかの風邪", "disease", (a) => a.names.length === 1 && a.names[0].startsWith("胃腸炎")], ["のどが痛い", "disease"], ["夜泣きがひどい", "disease"],
   ["抗生物質が苦い", "kind", (a) => a.key === "kousei"], ["抗生剤 苦い 子供", "kind"], ["抗生物質 子供 飲まない", "kind"], ["せきどめ", "kind"], ["解熱剤", "kind"], ["整腸剤", "kind"], ["漢方が苦い", "kampo"],
   ["手足口病", "guide", (a) => a.why === "disease"], ["コロナ", "guide"],
+  // 2026-12-19 もれの検査で足した: その言葉だけを入れたとき、形がちがう薬袋、一覧がない病気、準備中の読み
+  ["きかんしえん", "disease", (a) => a.names[0] === "気管支炎"], ["きかんしえんの薬", "disease"], ["夜泣き・かんしゃく", "disease"], ["せき・たん", "disease"],
+  ["のどの腫れをおさえる薬", "kind", (a) => a.key === "nodo"], ["熱・痛みの薬", "kind", (a) => a.key === "netsu"], ["夜泣き・かんしゃくの漢方", "kind", (a) => a.key === "yonaki"], ["乳酸菌の薬", "kind", (a) => a.key === "onaka"],
+  ["ヘルパンギーナ", "guide", (a) => a.why === "disease"], ["りんご病", "guide", (a) => a.why === "disease"], ["突発性発疹", "guide", (a) => a.why === "disease"], ["みずぼうそう", "guide", (a) => a.why === "disease"], ["プール熱", "guide", (a) => a.why === "disease"],
+  ["かぜ ヨーグルト", "disease"], ["熱 ヨーグルト", "disease"], ["いぼ ヨーグルト", "disease"],
+  ["メプチン顆粒", "choose", (a) => a.confirm === true], ["アセトアミノフェン原末", "choose", (a) => a.confirm === true], ["クラリス細粒", "choose", (a) => a.confirm === true], ["アスベリン細粒", "choose", (a) => a.confirm === true],
+  ["カロナール細粒", "drug"], ["アセトアミノフェン細粒", "drug"], ["抑肝散", "choose", (a) => a.confirm === false], ["五苓散", "drug"], ["ツムラ抑肝散エキス顆粒", "choose", (a) => a.confirm === false], ["トランサミン散", "drug"],
+  ["PL", "preparing"], ["ぴーえる", "preparing"], ["ばるぷろさん", "preparing"],
+  ["のどが腫れてる", "pro", (a) => a.urgent], ["葛根湯", "notfound"],
   // 飲ませ方
   ["飲ませ方が分からない", "howto", (a) => a.age === null], ["飲んでくれない", "howto"], ["昨日から急に飲まなくなった", "howto"], ["全部吐き出しちゃう", "howto"], ["粉薬 吐き出す", "howto"],
   ["2歳 薬 飲まない", "howto", (a) => a.age === "toddler"], ["1歳 粉薬 飲まない", "howto", (a) => a.age === null], ["0歳の飲ませ方", "howto", (a) => a.age === "baby"],

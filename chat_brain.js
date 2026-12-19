@@ -174,7 +174,8 @@ function createChatBrain(D, W) {
     if (t.length < 2 || t.length > 8) return [];
     return DRUGS.map((d, i) => ({ i, viaGeneric: false })).filter((h) => DRUG_KEYS[h.i].own.some((k) => k.startsWith(t))).slice(0, 8);
   }
-  const findPreparing = (t) => PREPARING.find((p, i) => PREP_KEYS[i].some((x) => t.includes(x)));
+  const PREP_SHORT = PREPARING.map((p) => keysOf(p).own.filter((x) => x.length === 2));
+  const findPreparing = (t) => PREPARING.find((p, i) => PREP_KEYS[i].some((x) => t.includes(x)) || PREP_SHORT[i].includes(t));
 
   // ---- 食べ物 ----
   const foodsOf = (g) => (g ? (g.groups ? g.groups.flatMap((x) => x.foods) : g.foods) : []);
@@ -263,6 +264,20 @@ function createChatBrain(D, W) {
     return [...new Set(hits.map((x) => x.name))];
   }
   const findKind = (t) => { const k = KIND_WORDS.find(([, list]) => hasAny(t, list)); return k ? k[0] : null; };
+  // その言葉だけを入れたとき（種類の名前・言い方、病気の名前・言い方、一覧がない病気）は、ほかの読み方より先に当てる（2026-12-19 もれの検査）
+  // 例: 「のどの腫れをおさえる薬」（腫れ → 急ぎ）、「乳酸菌の薬」（乳酸菌 → 食べ物）、「きかんしえん」（きかん → 効かん）、「突発性発疹」（発疹 → 副作用）
+  const EXACT_KIND = new Map();
+  Object.keys(KINDS || {}).forEach((k) => EXACT_KIND.set(norm(KINDS[k].label), k));
+  KIND_WORDS.forEach(([k, list]) => list.forEach((w) => { if (!EXACT_KIND.has(w)) EXACT_KIND.set(w, k); }));
+  const EXACT_DISEASE = new Map();
+  (DISEASES || []).forEach((x) => EXACT_DISEASE.set(norm(x.name), x.name));
+  DISEASE_WORDS.forEach((x) => { if (!EXACT_DISEASE.has(x.w)) EXACT_DISEASE.set(x.w, x.name); });
+  // 病気の名前の読みの中に、医療上の判断の言葉が入ってしまうもの（「きかんしえん」の「きかん」）。判断の言葉を探す前に抜く
+  const PRO_MASK = ["きかんしえん", "夜泣きかんしゃく", "よなきかんしゃく"].map(norm);
+  // 薬袋の形（細粒・顆粒など）が、サイトの薬の形とちがうか（index.html の検索と同じ決まり。例: メプチン顆粒 → メプチンドライシロップ とは決めない）
+  const FORM_LIST = ["ドライシロップ", "細粒", "顆粒", "原末", "散"].map(norm);
+  const formsIn = (s) => FORM_LIST.filter((f) => s.includes(f));
+  const formDiffers = (t, x) => { const q = formsIn(t), n = formsIn(norm(x.name + (x.genericForm || ""))); return q.length > 0 && n.length > 0 && !q.some((f) => n.includes(f)); };
 
   // ---- 年齢 ----
   // 0歳・赤ちゃん → baby、2〜3歳 → toddler、4歳から → kid。1歳は、0〜1歳と1〜3歳のどちらにも入るので、決めずに聞く
@@ -328,8 +343,14 @@ function createChatBrain(D, W) {
     if (drugs.groups.length === 1 && drugs.groups[0].hits.length === 1) state.last = { i: drugs.groups[0].hits[0].i, viaGeneric: drugs.groups[0].hits[0].viaGeneric };
     else if (drugs.groups.length > 0) state.last = null;
 
+    if (EXACT_KIND.has(t)) return { type: "kind", key: EXACT_KIND.get(t) };
+
     // 1. 急ぐことがある言葉
     if (isUrgent(t, { hasDrug: drugs.groups.length > 0, hasFood: foodsNow.terms.length > 0 })) return done({ type: "pro", urgent: true });
+
+    // その言葉だけを入れたとき（上の EXACT_KIND、EXACT_DISEASE）。急ぐ言葉のほうが先（「のどが腫」は急ぎのまま）。種類の名前だけは、急ぐ言葉より先に見る
+    if (EXACT_DISEASE.has(t)) return { type: "disease", names: [EXACT_DISEASE.get(t)] };
+    if (L.diseaseUnknown.includes(t)) return done({ type: "guide", why: "disease" });
 
     // 「別の薬だよ」と言われたら、話していた薬を取り消す（この後の、どの答えよりも先に）
     if (hasAny(rest, RESET)) state.last = null;
@@ -337,7 +358,7 @@ function createChatBrain(D, W) {
     // 2. 医療上の判断になること（「混合の粉薬を飲んだあと吐いた」のように、薬どうしの言葉があっても、こちらを先に見る）
     // 薬の名前を抜いた残りで見る（「オラペネム」の中の「ネム」を、眠気の話とまちがえないため）
     // 食べ物の言葉は残したまま見る（「ごはんまえ」のように、食べ物の言葉が入った聞き方があるため）
-    const noDrug = drugs.rest;
+    const noDrug = PRO_MASK.reduce((s, x) => s.split(x).join("\u0005"), drugs.rest);
     const after = hasAny(noDrug, L.afterSym) && (drugs.groups.length > 0 || hasAny(noDrug, L.afterCtx));
     // 「0.5gでいい？」のように、数と単位で量を聞いている文
     const dose = /\d(?:G|MG|ΜG|ML|CC|グラム|ミリ|マイクロ)/.test(noDrug);
@@ -365,6 +386,9 @@ function createChatBrain(D, W) {
     const wantHowto = hasAny(rest, L.howto) || hasAny(rest, L.sos);
     if (drugs.groups.length === 1) {
       const hits = drugs.groups[0].hits;
+      // 薬袋の形がちがうときは、決めずに「○○ですか？」と聞く
+      const differ = hits.every((h) => formDiffers(t, DRUGS[h.i]));
+      if (differ) { state.waiting = both; state.last = null; return { type: "choose", hits, confirm: true }; }
       if (hits.length > 1) { state.waiting = both; return { type: "choose", hits, confirm: false }; }
       const wholeDrugs = findDrugs(norm(both));
       const whole = findFoods(NOT_FOOD.reduce((s, x) => s.split(x).join("\u0004"), wholeDrugs.rest), keep, runsOf(both, wholeDrugs.groups), soft(both)).terms.filter((x) => !x.special);
@@ -373,7 +397,7 @@ function createChatBrain(D, W) {
       return done({ type: "drug", ...hits[0], offerHowto: wantHowto });
     }
     const prep = findPreparing(t);
-    if (prep) { state.last = null; return done({ type: "preparing", name: prep.name }); }
+    if (prep && !formDiffers(t, prep)) { state.last = null; return done({ type: "preparing", name: prep.name }); }
     if (special("water")) return done({ type: "water" });
 
     const foodTerms = foodsNow.terms.filter((x) => !x.special);
@@ -383,7 +407,9 @@ function createChatBrain(D, W) {
     // 「便秘薬」「吐き気止め」のように薬の種類を言っていれば、病気の名前より先に、その種類を出す
     const kind = findKind(rest);
     if (kind) { keepFoods(); return { type: "kind", key: kind }; }
-    const diseases = findDiseases(rest);
+    // 食べ物の言葉を抜いたあとの印を取ってから見る（「かぜ ヨーグルト」の「かぜ」が、短い言葉でも当たるように）
+    let diseases = findDiseases(rest);
+    if (diseases.length === 0) diseases = findDiseases(rest.replace(/[\u0000-\u001f]/g, ""));
     if (diseases.length > 0) { keepFoods(); return { type: "disease", names: diseases }; }
     if (hasAny(rest, L.kampo)) { keepFoods(); return { type: "kampo" }; }
 
@@ -403,7 +429,7 @@ function createChatBrain(D, W) {
       state.waiting = raw;
       return { type: "guide", why: "food", keep: true };
     }
-    if (hasAny(rest, L.diseaseUnknown)) return done({ type: "guide", why: "disease" });
+    if (hasAny(rest, L.diseaseUnknown) || hasAny(noDrug, L.diseaseUnknown)) return done({ type: "guide", why: "disease" });
     if (nonpowder) return done({ type: "nonpowder" });
     if (hasAny(rest, L.color)) return done({ type: "guide", why: "color" });
 
