@@ -50,7 +50,7 @@ const srv = http.createServer((q, r) => {
   fs.readFile(fp, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { "Content-Type": TYPES[path.extname(fp)] || "application/octet-stream" }); r.end(d); });
 }).listen(0, () => {
   const port = srv.address().port;
-  chrome = spawn(CHROME, ["--headless=new", "--autoplay-policy=no-user-gesture-required", "--user-data-dir=" + path.join(work, ".chrome"), "--window-size=720,1280", `http://localhost:${port}/rec.html?cfg=${name}`], { stdio: "ignore" });
+  chrome = spawn(CHROME, ["--headless=new", "--autoplay-policy=no-user-gesture-required", "--user-data-dir=" + path.join(work, ".chrome"), "--window-size=720,1280", `http://localhost:${port}/${cfg.page || "rec.html"}?cfg=${name}`], { stdio: "ignore" });
   console.log(`録画中: ${name}（動画の長さと同じくらいかかります）`);
 });
 setTimeout(() => { console.log("時間切れ（3分）"); chrome && chrome.kill(); process.exit(1); }, 180000);
