@@ -694,3 +694,39 @@ npx -y jinglescript@1.2.1 render tools/douga/jingle/baby-spoit.json -o tools/dou
 - 前の10本（`video/年齢-やり方-usagi.mp4`、`video/mix-usagi.mp4`）と、そのサムネイルは、ファイルだけ残してある。サイトからは、もう使っていない
 - 確かめたこと（マージの前。手元で、幅 390px）: 3つの年齢の11か所すべてでボタンが出る（329×141px）。7本の動画とサムネイルが読める。「4歳から・水で『おとな飲み』」を開いて、再生が進む（40.5秒、720×1280）。エラーなし
 - まだのこと: 音は Claude には聞こえない（読み方 dg1b3・ko3b など）。実機（iPhone）では、ユーザーが見る。サイトの手順の文（おとな飲みの「混ぜてごまかすより、」）と、サイトの絵（哺乳びんの乳首）は、前のまま
+
+## チャットの使い方の動画（2026-12-20）
+
+「チャットで聞く」（try_chat.html）の最初のあいさつの下に置く、使い方の動画。お手本のサイトの「使い方1分チュートリアル」を見て作った（お手本は、約53秒・横長で、左に見出し、右にスマホの画面の録画、下に字幕。9場面）。ユーザーの指示「うさぎ薬剤師をアバタースクリプトで話させて」「いいね。これで本番だして」。
+
+| こと | 決めたこと |
+|---|---|
+| 形 | 縦長（720×1280）、約40秒、6場面。お手本は横長だが、スマホで見るとチャットの字が読めないので、縦長にした |
+| 画面 | 上に見出し（濃い茶色）と短い補足。下に、チャットの本物の画面（作りかえない）。答えが下に続くときは、やりとりの所だけをなめらかに送る |
+| うさぎ | 右上の丸い枠（半径76、中心 x604・y130）に、白衣のうさぎ（avatar-usagi-yaku）。最初にあいさつ、ときどきうなずく、終わりの画面の前に消える。見出しは、うさぎの左（幅 468 まで）に収める |
+| 音 | 読み上げ（yomiscript）だけ。字幕と曲は入れない（見出しと補足で、音なしでも分かるようにする） |
+| 終わりの画面 | うさぎの親子の絵、「まずは1つ、薬の名前を」、サイトの名前と URL |
+
+作り方:
+
+```bash
+node tools/douga/guide_shots.cjs        # チャットの画面を撮る（work/cg_*.png と cg_meta.json）。入れる言葉は、中の PLAN
+node tools/douga/yomi.cjs               # 読み上げ（yomi/cg0〜cg5.ys → work/*.wav）
+node tools/douga/make.cjs chat-guide    # 録画（cfg/chat-guide.json の "page": "guide.html" で、guide.html を開く）
+# 色を正しい形に直して、小さくする（下の「つまずいたこと」）
+ffmpeg -y -i tools/douga/work/chat-guide.mp4 -vf "scale=in_range=pc:out_range=tv,fps=30,format=yuv420p" -c:v libx264 -preset slow -crf 21 -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 96k -movflags +faststart video/chat-guide.mp4
+# うさぎを重ねる（リポジトリの外の avatar-video のフォルダで。控えは tools/douga/kami/make_guide.mjs）
+BASE=リポジトリの場所/ node kaisetsu/make_guide.mjs chat-guide usagi-yaku
+```
+
+できた `kaisetsu/chat-guide-usagi-yaku.mp4` を `video/chat-guide-usagi.mp4` に置く。表紙の絵は、3秒の所の1コマ（`video/thumb/chat-guide.jpg`）。動画を差しかえたら、try_chat.html の `?v=` の日付を変える。
+
+つまずいたこと:
+
+- **Chrome の録画は、色がフルレンジで入っている。そのまま見ると、うすい色（地のピンク、緑の箱）が白くとぶことがある。** → ffmpeg で、入力をフルレンジとして読み、ふつうの形（tv）に直す
+- **うさぎの丸い枠だけが、前の動画の場所（右下）に残った。** 枠の絵（kaisetsu/disc.png）は、720×1280 の中の決まった場所に描いてある。→ 絵をまるごと縮めて、中心が合うようにずらして置く。切り出してから縮めると、横に約12px ずれた
+- **上の部分だけを切り出して確かめたので、右下に残った空の丸を見落とした。** → 画面全体のコマで確かめる
+- **try_chat.html に足した変数の名前が、もとからある関数（guide）とぶつかり、ページが動かなくなった。** 言葉の試し（chat_test.cjs）では分からない。→ 画面を変えたら、ブラウザで開いて確かめる
+- 動画の中のチャットの最初の画面には、動画のリンクが写っていない（リンクを足す前に撮ったため）
+
+まだ確かめていないこと: 読み上げの読み方と、口と声が合っているか（Claude には音が聞こえない。ユーザーが見て「いいね」と言った）。スマホの実物（iPhone、LINE の中のブラウザ）での再生。

@@ -1,0 +1,111 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap">
+</head><body style="margin:0;background:#333"><canvas id="c" width="720" height="1280"></canvas>
+<script>
+// チャットの使い方の動画を作るページ（tools/douga/make.cjs が Chrome で開いて録画する。cfg に "page": "guide.html" と書く）。手順は docs/28
+// 上に見出しと短い補足、下にチャットの本物の画面（guide_shots.cjs で撮った work/cg_*.png）、音は読み上げ（work/*.wav）だけ。曲は入れない
+// 色と字は、サイト（index.html、try_chat.html）と同じ
+const F = "'Zen Maru Gothic', 'Meiryo', sans-serif";
+const C = { bg: "#fff4f6", ink: "#3d2f28", muted: "#6f5f56", title: "#c4611a", line: "#eadfd8" };
+const BOX = { x: 40, y: 216, w: 640, h: 1024, r: 34 };   // チャットの画面を出す枠
+const c = document.getElementById("c"), g = c.getContext("2d");
+const cl = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => (1 - Math.cos(Math.PI * cl(x))) / 2;
+function rr(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function text(s, x, y, size, color, w = 700, align = "left", max = 640) {
+  g.font = `${w} ${size}px ${F}`;
+  while (g.measureText(s).width > max && size > 20) { size -= 2; g.font = `${w} ${size}px ${F}`; }
+  g.fillStyle = color; g.textAlign = align; g.textBaseline = "middle"; g.fillText(s, x, y);
+}
+
+const IMG = {};
+let CFG, META, SCENES = [];
+// チャットの画面を、枠いっぱいに出す
+function whole(name, a = 1) { g.save(); g.globalAlpha *= a; g.drawImage(IMG[name], BOX.x, BOX.y, BOX.w, BOX.h); g.restore(); }
+// やりとりの所だけを、上下にずらして出す（dy は画面の px。なめらかに送るため）
+function logPart(name, dy) {
+  const im = IMG[name], k = BOX.w / META.w, p = im.width / META.w, top = META.log.top, hh = META.log.bottom - META.log.top;
+  g.drawImage(im, 0, top * p, im.width, hh * p, BOX.x, BOX.y + (top + dy) * k, BOX.w, hh * k);
+}
+// その場面の、その時の、チャットの画面
+function phone(sc, t, D) {
+  const imgs = sc.imgs, cuts = (sc.cuts || []).map((x) => x * D);
+  let j = 0; while (j < cuts.length && t >= cuts[j]) j++;
+  const B = imgs[j];
+  if (!j) return whole(B);
+  const A = imgs[j - 1], a = META.shots[A], b = META.shots[B], dt = t - cuts[j - 1];
+  const same = a && b && a.page === b.page, d = same ? b.st - a.st : 0, hh = META.log.bottom - META.log.top;
+  if (same && d > 0 && d <= hh) {
+    // 下に続きが出たとき: やりとりの所だけを、なめらかに上へ送る
+    const p = ease(dt / 0.7);
+    whole(B);
+    if (p < 1) {
+      const k = BOX.w / META.w;
+      g.save(); g.beginPath(); g.rect(BOX.x, BOX.y + META.log.top * k, BOX.w, hh * k); g.clip();
+      g.fillStyle = C.bg; g.fillRect(BOX.x, BOX.y, BOX.w, BOX.h);
+      logPart(A, -p * d); logPart(B, (1 - p) * d);
+      g.restore();
+    }
+  } else { whole(A); whole(B, cl(dt / (same && !d ? 0.12 : 0.3))); }   // 文字を入れたときは、すぐ切りかえる。ほかは、ふわっと
+}
+
+function frame(i, t, D, e, total) {
+  g.globalAlpha = 1; g.fillStyle = C.bg; g.fillRect(0, 0, 720, 1280);
+  const sc = SCENES[i], a = Math.min(ease(t / 0.3), 1 - ease((t - (D - 0.25)) / 0.25));
+  if (sc.end) {
+    // 終わりの画面: サイトの名前と URL だけ
+    g.save(); g.globalAlpha = ease(t / 0.4);
+    const im = IMG[sc.img]; g.save(); g.beginPath(); g.arc(360, 430, 150, 0, Math.PI * 2); g.clip(); g.drawImage(im, 210, 280, 300, 300); g.restore();
+    text(sc.head, 360, 690, 50, C.ink, 700, "center");
+    g.fillStyle = C.title; rr(316, 742, 88, 8, 4); g.fill();
+    text("子どものお薬サポート", 360, 830, 40, C.title, 700, "center");
+    text("koshihara-pharm.github.io/boot_camp/", 360, 900, 28, C.muted, 500, "center");
+    g.restore();
+  } else {
+    g.save(); g.globalAlpha = a;
+    // 右上に、うさぎ薬剤師の丸い枠が入る（avatar-video の kaisetsu/make_guide.mjs で重ねる）。見出しは、その左に収める
+    text(sc.head, 40, 78, 50, C.ink, 700, "left", 468);
+    g.fillStyle = C.title; rr(40, 122, 88, 8, 4); g.fill();
+    text(sc.sub, 40, 172, 30, C.muted, 500, "left", 468);
+    g.restore();
+    // チャットの画面（白い面、うすい影、枠）
+    g.save(); g.shadowColor = "rgba(61,47,40,0.14)"; g.shadowBlur = 26; g.shadowOffsetY = 8; rr(BOX.x, BOX.y, BOX.w, BOX.h, BOX.r); g.fillStyle = "#fff"; g.fill(); g.restore();
+    g.save(); rr(BOX.x, BOX.y, BOX.w, BOX.h, BOX.r); g.clip(); phone(sc, t, D); g.restore();
+    rr(BOX.x, BOX.y, BOX.w, BOX.h, BOX.r); g.strokeStyle = C.line; g.lineWidth = 3; g.stroke();
+  }
+  g.fillStyle = C.line; g.fillRect(0, 1270, 720, 10);
+  g.fillStyle = C.title; g.fillRect(0, 1270, 720 * e / total, 10);
+}
+
+(async () => {
+  await document.fonts.load(`700 40px 'Zen Maru Gothic'`); await document.fonts.load(`500 40px 'Zen Maru Gothic'`);
+  CFG = await fetch("cfg/" + new URLSearchParams(location.search).get("cfg") + ".json").then((r) => r.json()); SCENES = CFG.scenes;
+  META = await fetch("work/cg_meta.json").then((r) => r.json());
+  const names = [...new Set(SCENES.flatMap((sc) => sc.imgs || [sc.img]))];
+  await Promise.all(names.map((n) => new Promise((ok, ng) => { const im = new Image(); im.onload = () => { IMG[n] = im; ok(); }; im.onerror = () => ng(new Error("絵がありません: " + n)); im.src = "work/" + n + ".png"; })));
+  const ac = new AudioContext(); await ac.resume();
+  const bufs = await Promise.all(SCENES.map((sc) => sc.voice ? fetch("work/" + sc.voice).then((r) => r.arrayBuffer()).then((b) => ac.decodeAudioData(b)) : null));
+  // 場面の長さ = 読み上げの長さ + 前の間 0.4秒 + 後の間 1.0秒 + pad（画面をゆっくり見せたい場面）
+  const LEAD = 0.4, starts = [], durs = []; let T = 0;
+  SCENES.forEach((s, i) => { const d = (bufs[i] ? bufs[i].duration + LEAD + 1.0 : 3) + (s.pad || 0); starts.push(T); durs.push(d); T += d; });
+  const total = T;
+  const still = new URLSearchParams(location.search).get("still"); // 確かめ用: ?still=場面,秒
+  if (still) { const [i, t] = still.split(",").map(Number); frame(i, t, durs[i], starts[i] + t, total); document.title = "done"; return; }
+  const dest = ac.createMediaStreamDestination();
+  const stream = new MediaStream([...c.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+  const type = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm"].find((x) => MediaRecorder.isTypeSupported(x));
+  const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 3e6 });
+  const chunks = []; rec.ondataavailable = (e) => chunks.push(e.data);
+  rec.onstop = () => fetch(`/save?type=${encodeURIComponent(type)}&dur=${total}`, { method: "POST", body: new Blob(chunks, { type }) });
+  frame(0, 0, durs[0], 0, total);
+  rec.start(500);
+  const t0 = ac.currentTime + 0.1;
+  SCENES.forEach((s, i) => { if (!bufs[i]) return; const src = ac.createBufferSource(); src.buffer = bufs[i]; src.connect(dest); src.start(t0 + starts[i] + LEAD); });
+  const tick = setInterval(() => {
+    const e = Math.max(0, ac.currentTime - t0);
+    let i = 0; while (i + 1 < starts.length && e >= starts[i + 1]) i++;
+    frame(i, e - starts[i], durs[i], Math.min(e, total), total);
+    if (e >= total) { clearInterval(tick); rec.stop(); }
+  }, 33);
+})().catch((e) => fetch("/err", { method: "POST", body: String((e && e.stack) || e) }));
+</script></body></html>
