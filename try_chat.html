@@ -323,13 +323,15 @@
     const byLabel = Object.fromEntries(Object.keys(KINDS).filter((k) => k !== "tan").map((k) => [KINDS[k].label, k]));
     return card([el("h2", { text: "薬の種類" }), gap(), pickBox(Object.keys(byLabel), (label) => { sayMe(label); sayBot(listCard(label, drugsOfKind(byLabel[label]))); }, "kind-picks")]);
   }
+  // 分かっている年齢は、飲ませ方の画面に伝える（選び直させない。2026-12-21 ユーザーの指示）
+  const howtoHref = () => "index.html#howto" + (state.age ? "-" + state.age : "");
   function howtoCard(flow) {
     const parts = [el("h2", { text: flow.label + "の飲ませ方" })];
     flow.groups.forEach((g) => parts.push(el("div", { class: "group g-none" }, [
       el("h3", { text: g.label }),
       el("div", { class: "chips", style: "margin-top:8px" }, g.items.filter((k) => METHODS[k]).map((k) => el("span", { class: "chip plain", text: METHODS[k].title }))),
     ])));
-    parts.push(openLink("飲ませ方を開く", "index.html#howto"));
+    parts.push(openLink("飲ませ方を開く", "index.html#howto-" + flow.age));
     return card(parts);
   }
   function askAge() {
@@ -395,12 +397,12 @@
         sayBot(card([el("h2", { text: "「" + a.word + "」は、見つかりませんでした" }), openLink("薬の一覧を見る", "index.html#list"), requestLink()]));
         if (a.offerHowto) offerHowto();
         return;
-      case "milk": return sayBot(card([el("h2", { text: "粉ミルクには、混ぜないでください" }), openLink("飲ませ方を開く", "index.html#howto")]));
-      case "water": return sayBot(card([el("h2", { text: "まずは、少しの水で" }), openLink("飲ませ方を開く", "index.html#howto")]));
+      case "milk": return sayBot(card([el("h2", { text: "粉ミルクには、混ぜないでください" }), openLink("飲ませ方を開く", "index.html#howto-baby")]));
+      case "water": return sayBot(card([el("h2", { text: "まずは、少しの水で" }), openLink("飲ませ方を開く", howtoHref())]));
       case "jelly": {
         const tip = HOWTO.find((x) => x.title === "服薬ゼリーで包む");
         if (!tip) return showHowto(state.age);
-        return sayBot(card([el("h2", { text: tip.title }), el("p", { class: "with", text: tip.body }), openLink("飲ませ方を開く", "index.html#howto")]));
+        return sayBot(card([el("h2", { text: tip.title }), el("p", { class: "with", text: tip.body }), openLink("飲ませ方を開く", howtoHref())]));
       }
       case "store": return sayBot(TIP_JUST_BEFORE);
       case "disease": return a.names.forEach((n) => sayBot(diseaseCard(DISEASES.find((x) => x.name === n))));

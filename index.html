@@ -1415,7 +1415,14 @@
   const scrollMemo = {};
 
   function route(scroll = true) {
-    const hash = location.hash.slice(1);
+    let hash = location.hash.slice(1);
+    // 「チャットで聞く」で年齢を選んでから来たとき（#howto-baby など）は、その年齢を開いた形で出す（2026-12-21 ユーザーの指示。選び直させない）
+    const ageJump = hash.match(/^howto-(.+)$/);
+    if (ageJump) {
+      if (AGE_FLOWS.some((x) => x.age === ageJump[1])) { flowSel = ageJump[1]; renderSteps(); }
+      hash = "howto";
+      history.replaceState(null, "", "#howto");
+    }
     const match = hash.match(/^drug-(\d+)(-g)?$/);
     const drug = match ? DRUGS[Number(match[1])] : null;
     currentDrugName = drug ? drug.name : null;
@@ -1450,6 +1457,7 @@
     // 薬の画面から戻ったときは、前に見ていた場所に戻す
     const backFromDrug = !drug && (hash === "" || hash === "list") && prev.startsWith("drug-");
     if (scroll) window.scrollTo(0, backFromDrug ? (scrollMemo[hash] || 0) : 0);
+    if (ageJump && flowSel) document.getElementById("flow-ages").scrollIntoView();
     // 「まぜていい？」から来たときは、混ぜていいかの見出しまで動く（「にがい」は画面の上の味から見る）
     if (drug) {
       if (pendingFocus === "mix") card.querySelector(".section-title").scrollIntoView();
