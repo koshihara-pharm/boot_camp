@@ -434,6 +434,8 @@
         <button type="button" data-go="howto"><img class="ic" src="img/fluent/star.svg" alt=""><span class="lbl">おすすめの<br>飲ませ方</span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
         <button type="button" data-focus="mix" data-hint="上の欄に、薬の名前を入れてください"><img class="ic" src="img/fluent/custard.svg" alt=""><span class="lbl">混ぜて<br>いい？</span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
         <button type="button" data-focus="taste" data-hint="上の欄に、薬の名前を入れてください"><img class="ic" src="img/fluent/powder.svg" alt=""><span class="lbl">薬の味</span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
+        <!-- 座薬の入れ方の動画（2026-12-21 ユーザーの指示「トップに足して」。粉薬だけにとらわれないサイトにする方針の、最初の1つ）。押すと動画が開く -->
+        <button type="button" data-video="zayaku"><img class="ic" src="img/fluent/zayaku.svg" alt=""><span class="lbl">座薬の<br>入れ方</span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
       </div>
       <div class="lace" aria-hidden="true"></div>
       </div>
@@ -1481,6 +1483,9 @@
     q.scrollIntoView({ behavior: "smooth", block: "center" });
   }));
   document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
+  // トップの「座薬の入れ方」。座薬の動画（video/temoto-zayaku-usagi.mp4。約60秒）を、飲ませ方の動画と同じ画面で開く
+  document.querySelectorAll("[data-video=zayaku]").forEach((b) => b.addEventListener("click", () =>
+    openVideo("座薬の入れ方", temoto("zayaku"), "子どもの座薬の入れ方の動画", `video/thumb/temoto-zayaku.jpg?v=${VIDEO_V}`)));
   window.addEventListener("hashchange", () => route());
   // 画像の画面は、✕ か外側（暗いところ）を押すと閉じる。Esc はブラウザが閉じる
   const cardView = document.getElementById("card-view");
