@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>子どものお薬サポート</title>
-<meta name="description" content="子どもが少しでも薬を飲めるように。薬の味、混ぜていい食べ物、飲ませ方">
+<meta name="description" content="子どもが少しでも薬を使えるように。薬の味、混ぜていい食べ物、飲ませ方、座薬の入れ方">
 <!-- Microsoft Clarity: 使われた数と押された場所を見る（docs/17 の 6）。検索欄の文字は Clarity がいつも隠す。ページの下に一言書いている -->
 <script type="text/javascript">
     (function(c,l,a,r,i,t,y){
@@ -412,7 +412,7 @@
       <p class="brandbar">子どものお薬サポート</p>
       <div class="hero-head">
         <div class="hero-stamp" aria-hidden="true"><img src="img/usagi_oyako.webp" alt="" width="70" height="70"></div>
-        <h1><span class="nw">子どもの</span><span class="nw">粉薬を、</span><br>飲みやすく</h1>
+        <h1><span class="nw">子どもの</span><span class="nw">お薬を、</span><br>もっとラクに</h1>
       </div>
       <div class="panel">
       <!-- 薬の名前はいちばん最初に入れられるようにする（2026-10-29 ユーザーの指示）。探した結果もすぐ下に出す -->
@@ -434,6 +434,8 @@
         <button type="button" data-go="howto"><img class="ic" src="img/fluent/star.svg" alt=""><span class="lbl">おすすめの<br>飲ませ方</span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
         <button type="button" data-focus="mix" data-hint="上の欄に、薬の名前を入れてください"><img class="ic" src="img/fluent/custard.svg" alt=""><span class="lbl">混ぜて<br>いい？</span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
         <button type="button" data-focus="taste" data-hint="上の欄に、薬の名前を入れてください"><img class="ic" src="img/fluent/powder.svg" alt=""><span class="lbl">薬の味</span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
+        <!-- 座薬の入れ方の動画（2026-12-21 ユーザーの指示「トップに足して」。粉薬だけにとらわれないサイトにする方針の、最初の1つ）。押すと動画が開く -->
+        <button type="button" data-video="zayaku"><img class="ic" src="img/fluent/zayaku.svg" alt=""><span class="lbl">座薬の<br>入れ方</span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
       </div>
       <div class="lace" aria-hidden="true"></div>
       </div>
@@ -1481,6 +1483,9 @@
     q.scrollIntoView({ behavior: "smooth", block: "center" });
   }));
   document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
+  // トップの「座薬の入れ方」。座薬の動画（video/temoto-zayaku-usagi.mp4。約60秒）を、飲ませ方の動画と同じ画面で開く
+  document.querySelectorAll("[data-video=zayaku]").forEach((b) => b.addEventListener("click", () =>
+    openVideo("座薬の入れ方", temoto("zayaku"), "子どもの座薬の入れ方の動画", `video/thumb/temoto-zayaku.jpg?v=${VIDEO_V}`)));
   window.addEventListener("hashchange", () => route());
   // 画像の画面は、✕ か外側（暗いところ）を押すと閉じる。Esc はブラウザが閉じる
   const cardView = document.getElementById("card-view");
