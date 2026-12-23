@@ -196,8 +196,8 @@
 {"text": "錠剤って何歳から飲めるの", "want": "nonpowder"},
 {"text": "シロップの薬のことはのってない？", "want": "nonpowder"},
 {"text": "胸にはるテープの薬 どこに貼る", "want": "nonpowder"},
-{"text": "ざやく 入れ方", "want": "nonpowder"},
-{"text": "目薬さすとき大暴れ", "want": "nonpowder"},
+{"text": "ざやく 入れ方", "want": "video"},
+{"text": "目薬さすとき大暴れ", "want": "video"},
 {"text": "塗り薬 べたべたいやがる", "want": "nonpowder"},
 
 {"text": "こんにちは〜", "want": "other"},

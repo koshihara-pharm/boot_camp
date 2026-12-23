@@ -1434,6 +1434,13 @@
       hash = "howto";
       history.replaceState(null, "", "#howto");
     }
+    // 「チャットで聞く」から、座薬・目薬の動画を開きに来たとき（#video-zayaku、#video-megusuri）は、トップを出して動画を開く（2026-12-23）
+    const videoJump = hash.match(/^video-(zayaku|megusuri)$/);
+    if (videoJump) {
+      hash = "";
+      history.replaceState(null, "", location.pathname + location.search);
+      setTimeout(() => document.querySelector(`[data-video=${videoJump[1]}]`).click(), 0);
+    }
     const match = hash.match(/^drug-(\d+)(-g)?$/);
     const drug = match ? DRUGS[Number(match[1])] : null;
     currentDrugName = drug ? drug.name : null;
