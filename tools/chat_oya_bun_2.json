@@ -167,9 +167,9 @@
 
 {"text": "じょうざいはいつから？", "want": "nonpowder"},
 {"text": "シロップ あじ", "want": "nonpowder"},
-{"text": "坐薬のこと知りたい", "want": "nonpowder"},
+{"text": "坐薬のこと知りたい", "want": "video"},
 {"text": "テープのくすりってどこにはるん", "want": "nonpowder"},
-{"text": "目薬 子ども さし方", "want": "nonpowder"},
+{"text": "目薬 子ども さし方", "want": "video"},
 {"text": "カプセル 子ども", "want": "nonpowder"},
 
 {"text": "バナン", "want": "other"},

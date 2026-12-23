@@ -27,7 +27,7 @@ function createChatBrain(D, W) {
   const hasAny = (t, list) => list.some((w) => t.includes(w));
 
   const L = {};
-  for (const k of ["urgent", "pro", "afterCtx", "afterSym", "combo", "nonpowder", "store", "color", "taste", "mixq", "howto", "sos", "hello", "thanks", "praise", "about", "kampo", "diseaseUnknown"]) L[k] = words(W[k]);
+  for (const k of ["urgent", "pro", "afterCtx", "afterSym", "combo", "nonpowder", "zayaku", "megusuri", "store", "color", "taste", "mixq", "howto", "sos", "hello", "thanks", "praise", "about", "kampo", "diseaseUnknown"]) L[k] = words(W[k]);
   // 2つの言葉がそろったら急ぐこと（例: 「まちがえて」＋「2回」）
   const UP = (W.urgentPairs || []).map((p) => ({ a: words(p.a), b: words(p.b), c: p.c ? words(p.c) : null }));
   // 言葉の一覧だけでは拾えない言い方を、体の所 ＋ 様子、量 ＋ 飲ませた、だれかの薬 ＋ 飲んだ、の組み合わせで見る（Codex と確かめた漏れから。2026-12-19）
@@ -430,6 +430,9 @@ function createChatBrain(D, W) {
       return { type: "guide", why: "food", keep: true };
     }
     if (hasAny(rest, L.diseaseUnknown) || hasAny(noDrug, L.diseaseUnknown)) return done({ type: "guide", why: "disease" });
+    // 座薬と目薬は、動画がある（2026-12-23 ユーザーの指示「見れるようにして」）
+    const formVideo = hasAny(formText, L.zayaku) ? "zayaku" : hasAny(formText, L.megusuri) ? "megusuri" : null;
+    if (formVideo) return done({ type: "video", key: formVideo });
     if (nonpowder) return done({ type: "nonpowder" });
     if (hasAny(rest, L.color)) return done({ type: "guide", why: "color" });
 
