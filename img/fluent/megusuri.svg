@@ -1,0 +1,7 @@
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- 目薬（さかさにした容器と、落ちる1滴）。Fluent Emoji の平らな絵に合わせて、このサイトで描いた（2026-12-23） -->
+<path d="M9.5 2.5H22.5C23.3 2.5 24 3.2 24 4V13.5C24 15.4 22.6 16.8 20.7 16.8H11.3C9.4 16.8 8 15.4 8 13.5V4C8 3.2 8.7 2.5 9.5 2.5Z" fill="#FFFDF6" stroke="#7A93AC" stroke-width="1.3"/>
+<path d="M8.7 6.2H23.3V12.2H8.7Z" fill="#8FD0F5"/>
+<path d="M12.3 16.8H19.7L17.6 21.4H14.4Z" fill="#FFF1D2" stroke="#7A93AC" stroke-width="1.3" stroke-linejoin="round"/>
+<path d="M16 23.2C17.6 25.2 18.6 26.4 18.6 27.7C18.6 29.2 17.4 30.3 16 30.3C14.6 30.3 13.4 29.2 13.4 27.7C13.4 26.4 14.4 25.2 16 23.2Z" fill="#3F9FE0"/>
+</svg>
