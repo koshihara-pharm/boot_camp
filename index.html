@@ -152,6 +152,7 @@
   .worry button, .list button { position: relative; display: flex; align-items: center; width: 100%; border-radius: 16px; text-align: left; }
   .worry button { gap: 12px; min-height: 68px; padding: 10px 50px 10px 12px; font-size: 17px; font-weight: 700; line-height: 1.4; }
   .worry .lbl { text-wrap: balance; }
+  .worry .lbl .nw { display: inline-block; }
   .worry .ic { flex: none; width: 44px; height: 44px; padding: 5px; border-radius: 12px; background: var(--orange-soft); }
   .list button { flex-direction: column; align-items: flex-start; justify-content: center; min-height: 60px; padding: 10px 54px 10px 16px; }
   .worry button::after, .list button::after, .howto summary::after {
@@ -429,11 +430,12 @@
       <p class="worry-hint" id="worry-hint" role="status"></p>
       <ul id="list" class="list"></ul>
       <h2 class="worry-title">お困りごと</h2>
+      <!-- 座薬と目薬を足したので、上の4つは「粉薬の」と分かる名前にした（2026-12-23 ユーザーの指示） -->
       <div class="worry">
-        <button type="button" data-go="howto"><img class="ic" src="img/fluent/spoon.svg" alt=""><span class="lbl">飲ませ方が<br>分からない</span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
-        <button type="button" data-go="howto"><img class="ic" src="img/fluent/star.svg" alt=""><span class="lbl">おすすめの<br>飲ませ方</span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
-        <button type="button" data-focus="mix" data-hint="上の欄に、薬の名前を入れてください"><img class="ic" src="img/fluent/custard.svg" alt=""><span class="lbl">混ぜて<br>いい？</span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
-        <button type="button" data-focus="taste" data-hint="上の欄に、薬の名前を入れてください"><img class="ic" src="img/fluent/powder.svg" alt=""><span class="lbl">薬の味</span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
+        <button type="button" data-go="howto"><img class="ic" src="img/fluent/spoon.svg" alt=""><span class="lbl"><span class="nw">粉薬の飲ませ方が</span><span class="nw">分からない</span></span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
+        <button type="button" data-go="howto"><img class="ic" src="img/fluent/star.svg" alt=""><span class="lbl"><span class="nw">おすすめの</span><span class="nw">粉薬の飲ませ方</span></span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
+        <button type="button" data-focus="mix" data-hint="上の欄に、粉薬の名前を入れてください"><img class="ic" src="img/fluent/custard.svg" alt=""><span class="lbl"><span class="nw">粉薬、</span><span class="nw">混ぜていい？</span></span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
+        <button type="button" data-focus="taste" data-hint="上の欄に、粉薬の名前を入れてください"><img class="ic" src="img/fluent/powder.svg" alt=""><span class="lbl">粉薬の味</span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
         <!-- 座薬の入れ方の動画（2026-12-21 ユーザーの指示「トップに足して」。粉薬だけにとらわれないサイトにする方針の、最初の1つ）。押すと動画が開く -->
         <button type="button" data-video="zayaku"><img class="ic" src="img/fluent/zayaku.svg" alt=""><span class="lbl">座薬の<br>入れ方</span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
         <!-- 目薬のさし方の動画（2026-12-23 ユーザーの指示「お薬サポートに出していいです」）。座薬と同じ形 -->
