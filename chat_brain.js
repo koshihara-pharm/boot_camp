@@ -388,7 +388,12 @@ function createChatBrain(D, W) {
       const hits = drugs.groups[0].hits;
       // 薬袋の形がちがうときは、決めずに「○○ですか？」と聞く
       const differ = hits.every((h) => formDiffers(t, DRUGS[h.i]));
-      if (differ) { state.waiting = both; state.last = null; return { type: "choose", hits, confirm: true }; }
+      if (differ) {
+        // 同じ名前で、その形の薬が「準備中」にあるとき（例: ポララミン散。サイトにあるのはドライシロップ）は、「準備中」と答える（2026-12-25）
+        const prepSame = findPreparing(t);
+        if (prepSame && !formDiffers(t, prepSame)) { state.last = null; return done({ type: "preparing", name: prepSame.name }); }
+        state.waiting = both; state.last = null; return { type: "choose", hits, confirm: true };
+      }
       if (hits.length > 1) { state.waiting = both; return { type: "choose", hits, confirm: false }; }
       const wholeDrugs = findDrugs(norm(both));
       const whole = findFoods(NOT_FOOD.reduce((s, x) => s.split(x).join("\u0004"), wholeDrugs.rest), keep, runsOf(both, wholeDrugs.groups), soft(both)).terms.filter((x) => !x.special);

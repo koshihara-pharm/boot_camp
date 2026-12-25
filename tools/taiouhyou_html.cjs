@@ -21,6 +21,21 @@ const SHORT = {
   movicolLabel: "添付文書", movicolEA: "EAファーマ", movicolMochida: "持田製薬",
   levoMitoyo: "三豊総合病院の論文 2025", towaFex: "東和薬品 2018", marugameFex: "丸亀市薬剤師会 2020", chantoFex: "CHANTO 2020",
   shinchidai: "新知台耳鼻咽喉科 2020",
+  // 2026-12-25: まとめて足した資料
+  kcmc: "神奈川こども 2017", omaezaki: "御前崎 2025", ncnpKouza: "国立精神・神経医療研究センター 2023",
+  selenicaGuide: "患者向医薬品ガイド", melatobelBooklet: "メーカーの冊子 2025", ozexGuide: "メーカーの資料",
+};
+// 2026-12-25: 添付文書・インタビューフォーム・メーカーの親向けの紙は数が多いので、キーの終わりの言葉で短い呼び名にする
+const shortOf = (k) => SHORT[k] || (/Label$/.test(k) ? "添付文書" : /IF$/.test(k) ? "インタビューフォーム" : /Guide$/.test(k) ? "メーカーの紙 2019" : "");
+
+// ランク外の行の番号（図の名前 zu/x番号.png と、嫌がられやすい薬の表の「決めたこと」の名前に使う）。
+// 2026-12-25 まで、表の上からの順番で番号をつけていた。行を足したり外したりすると番号がずれて、前に決めたことが別の薬についてしまうので、薬の名前ごとに番号を決めた。
+// 使わなくなった番号（5 アストリックドライシロップ、8 インタール細粒、10 アドソルビン原末、13 セルテクトドライシロップ。販売が終わって外した）は、もう使わない。新しい行は、いちばん大きい番号の次をつける
+const OUT_ID = {
+  "L-ケフレックス小児用顆粒": 1, "メジコン散": 2, "ロペミン小児用細粒": 3, "プレドニゾロン散": 4, "ユナシン細粒小児用": 6, "ミノマイシン顆粒": 7,
+  "タンニン酸アルブミン": 9 /* 前の名前はタンナルビン */, "乳酸カルシウム": 11, "ミルラクト細粒": 12, "アタラックス-Pドライシロップ": 14, "アスピリン": 15, "フェロミア顆粒": 16,
+  "オラペネム細粒": 17, "ジスロマック細粒": 18, "ホスミシンドライシロップ": 19,
+  "ゾビラックス顆粒": 20, "アシクロビルドライシロップ": 21, "オキサトミドドライシロップ": 22,
 };
 
 // サイトではリンクを外したが、対応表（Artifact）では手元の写しを見られる資料。Artifact に shiryou/ のファイルを一緒に送る
@@ -31,7 +46,7 @@ const urlOf = (k, refs) => (refs[k] && refs[k].url) || LOCAL[k] || "";
 
 // data.js の why（[資料のキー, 印や言葉] の並び）を、短い名前・URL つきにする
 function src(list, refs) {
-  return (list || []).map(([k, mark]) => ({ short: SHORT[k] || (refs[k] ? refs[k].name : k), url: urlOf(k, refs), mark: mark || "" }));
+  return (list || []).map(([k, mark]) => ({ short: shortOf(k) || (refs[k] ? refs[k].name : k), url: urlOf(k, refs), mark: mark || "" }));
 }
 
 // data.js の中の DRUGS・FACTS・FACT_REFS を取り出す
@@ -64,10 +79,11 @@ async function liveNames() {
     rows.push({ id, rank: parseInt(rank, 10), name, ing, cat, src, status, memo });
   }
   // ランク外（処方の上位60の外で、病院の表にある薬）。1つ目のマスが「外（61位）」「外（順位は未確認）」の行。ページでは欄を分けて出す（2026-11-11 ユーザーの指示）
-  let outNo = 0;
   for (const m of md.matchAll(/^\| 外（([^）|]*)） \| ([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]+) \| ([^|]*) \|$/gm)) {
     const [rankLabel, name, ing, cat, src, status, memo] = m.slice(1).map((x) => x.trim());
-    rows.push({ id: "x" + (++outNo), rank: null, out: true, rankLabel, name, ing, cat, src, status, memo });
+    const no = OUT_ID[name];
+    if (!no) throw new Error("ランク外の行に、決まった番号が無い: " + name + "。tools/taiouhyou_html.cjs の OUT_ID に、まだ使っていない番号で足す");
+    rows.push({ id: "x" + no, rank: null, out: true, rankLabel, name, ing, cat, src, status, memo });
   }
 
   // 2026-11-14: はじめからサイトにある薬の行は、文書の下のほうにある。図の名前（id）を決めたあとで、順位の順に並べ直す。
