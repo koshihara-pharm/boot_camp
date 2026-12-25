@@ -452,7 +452,7 @@ const FACT_REFS = {
   movicolEA: { name: "EAファーマ「モビコールの溶かし方」（患者さん向けのページ。2026年11月に確認）", url: "https://www.eapharma.co.jp/patient/movicol/how-to-dissolve" },
   // 2026-11-26 に足した。本文は、飲み物ごとの飲みやすさを星で表した表の画像1枚。表は写さず、言葉に言いかえて使う
   nijiiroMovicol: { name: "にじいろおやこクリニック「モビコールの飲み方」（2022年9月公開、2024年1月更新）", url: "https://shinokubonijiirooyakoclinic.com/howtotakemobi/" },
-  movicolMochida: { name: "持田製薬 製品Q&A「モビコール配合内用剤LD・HD」（2021年12月改訂）", url: "https://med.mochida.co.jp/qa/mvc_ld-h.html" },
+  movicolMochida: { name: "持田製薬 製品Q&A「モビコール配合内用剤LD・HD」（2021年12月改訂）" }, // 2026-12-25: メーカーのサイトからページが無くなったので、名前だけを出す（飯塚病院の表と同じ扱い。前のリンクは docs/24）
   // 資料名なしで出した中身があるときに、参考にした資料に出す一行（URL なし。2026-11-11）
   pharmacistNote: { name: "飲み物・食べ物の例の一部は、このサイトの薬剤師が確かめた内容です" },
   // 資料が見つからない薬の味を、薬剤師が自分で確かめて出すとき（2026-11-12。最初はレベニン散）
@@ -473,7 +473,7 @@ const FACT_REFS = {
   pharmacistTaste: { name: "味は、このサイトの薬剤師が確かめた内容です（ほかの資料は見つかっていません）" },
   // 2026-11-17: 漢方の飲ませ方のページ。薬ごとの表は無く、漢方ぜんぶに向けた工夫なので、名前のあとにそう書く
   kobeKampo: { name: "神戸岡本キッズファミリークリニック「お子さんが漢方を嫌がらずに飲める方法」（2025-01-14 公開、2025-05-12 更新）。漢方ぜんぶについての工夫で、この薬だけの資料ではありません", url: "https://www.kobe-kids-family.com/pediatric-herbal-medicine/" },
-  sawacillinIF: { name: "サワシリン インタビューフォーム（LTLファーマ、2025年8月改訂 第35版）", url: "https://www.info.pmda.go.jp/go/interview/2/171911_6131001C1210_2_008_1F.pdf" },
+  sawacillinIF: { name: "サワシリン インタビューフォーム（LTLファーマ、2026年12月改訂 第36版）", url: "https://www.info.pmda.go.jp/go/interview/2/171911_6131001C1210_2_009_1F.pdf" }, // 2026-12-25: 前の版（第35版）のリンクが切れたので、新しい版につけかえた（細粒の「芳香がある・甘い」は同じ）
   // 2026-12-25 にまとめて足した（新しく出した薬と、今ある薬の直しの出どころ）
   ipdLabel: { name: "アイピーディドライシロップ5% 添付文書（大鵬薬品工業、2022年2月改訂 第1版）", url: "https://www.pmda.go.jp/PmdaSearch/iyakuDetail/400107_4490016R1020_1_09" },
   ipdIF: { name: "アイピーディ インタビューフォーム（大鵬薬品工業、2025年9月改訂 第7版）", url: "https://www.info.pmda.go.jp/go/interview/1/400107_4490016R1020_1_052_1F.pdf" },
