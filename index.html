@@ -581,10 +581,10 @@
 </dialog>
 
 <!-- data.js を直したら ?v= の日付も変える。古い data.js をブラウザが使い続けないようにするため -->
-<script src="data.js?v=2026-12-26c"></script>
+<script src="data.js?v=2026-12-26d"></script>
 <!-- チャットの「言葉を読むしくみ」。トップの検索で見つからないときに、同じしくみで探す（2026-12-19 もれの検査。チャットでは出るのにトップでは出ない言葉をなくす） -->
-<script src="chat_words.js?v=2026-12-19b"></script>
-<script src="chat_brain.js?v=2026-12-25a"></script>
+<script src="chat_words.js?v=2026-12-26a"></script>
+<script src="chat_brain.js?v=2026-12-26a"></script>
 <script>
 
   // ---- 小さな道具 ----
@@ -862,7 +862,8 @@
       if (!x.kindOnly) items.push(el("li", { class: "disease-head", "data-clarity-mask": "true", text: "「" + x.name + "」でよく出る粉薬" }));
       for (const k of x.kinds) {
         const kind = KINDS[k];
-        const rows = kind.drugs.map((n) => DRUGS.findIndex((d) => d.name === n)).filter((i) => i >= 0);
+        // skip: その病気では出さない薬（data.js の DISEASES。添付文書の「効能・効果」に、その病気の名前が無いもの。2026-12-26）
+        const rows = kind.drugs.filter((n) => !(x.skip || []).includes(n)).map((n) => DRUGS.findIndex((d) => d.name === n)).filter((i) => i >= 0);
         if (rows.length === 0) continue;
         items.push(el("li", { class: "kind-head", text: kind.label }));
         // 漢方は読みにくいので、名前の下に読みがなをひらがなで小さく出す（一覧の画面と同じ形。2026-11-28 ユーザーの指示）
