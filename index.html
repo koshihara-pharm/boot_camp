@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>子どものお薬サポート</title>
-<meta name="description" content="子どもが少しでも薬を使えるように。薬の味、混ぜていい食べ物、飲ませ方、座薬の入れ方、目薬のさし方">
+<meta name="description" content="子どもが少しでも薬を使えるように。薬の味、混ぜていい食べ物、飲ませ方、座薬の入れ方、目薬のさし方、シロップが苦手な子への工夫">
 <!-- Microsoft Clarity: 使われた数と押された場所を見る（docs/17 の 6）。検索欄の文字は Clarity がいつも隠す。ページの下に一言書いている -->
 <script type="text/javascript">
     (function(c,l,a,r,i,t,y){
@@ -440,6 +440,8 @@
         <button type="button" data-video="zayaku"><img class="ic" src="img/fluent/zayaku.svg" alt=""><span class="lbl">座薬の<br>入れ方</span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
         <!-- 目薬のさし方の動画（2026-12-23 ユーザーの指示「お薬サポートに出していいです」）。座薬と同じ形 -->
         <button type="button" data-video="megusuri"><img class="ic" src="img/fluent/megusuri.svg" alt=""><span class="lbl">目薬の<br>さし方</span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
+        <!-- シロップが苦手な子への動画（2026-12-26 ユーザーの指示。冷やす → 出してすぐ → 粉があるものも多い）。座薬と同じ形 -->
+        <button type="button" data-video="syrup"><img class="ic" src="img/fluent/syrup.svg" alt=""><span class="lbl">シロップが<br>苦手な子に</span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
       </div>
       <div class="lace" aria-hidden="true"></div>
       </div>
@@ -1513,6 +1515,15 @@
       { name: "参天製薬「目薬（点眼液・眼軟膏）の使い方」小児の点眼方法（2026-12-22 に確認）", url: "https://www.santen.com/jp/healthcare/eye/eyecare/eyelotion" },
       { name: "東京都立北療育医療センター「目薬の使い方」（2017年2月版）", url: "https://www.fukushi.metro.tokyo.lg.jp/kitaryou//kakubumon/yakuzai/yakkyoku.files/megusuri.pdf" },
       { name: "岡山大学病院 薬剤部「薬の窓口 No.367 目薬の使い方」（2024年9月30日）", url: "https://pharm.hospital.okayama-u.ac.jp/kanja/pdf/mado367.pdf" },
+    ])));
+
+  // トップの「シロップが苦手な子に」（video/temoto-syrup-usagi.mp4。約40秒。2026-12-26）。「粉があるものも多い」は docs/37 の数（シロップ39成分のうち23成分）
+  document.querySelectorAll("[data-video=syrup]").forEach((b) => b.addEventListener("click", () =>
+    openVideo("シロップが苦手な子に", temoto("syrup"), "シロップが苦手な子への工夫の動画", `video/thumb/temoto-syrup.jpg?v=${VIDEO_V}`, [
+      { name: "アイン薬局「シロップ剤を上手に飲ませるコツ」（薬剤師の監修、2026年5月20日）", url: "https://www.ainj.co.jp/column/medicine/035.html" },
+      { name: "ベスタこどもとアレルギーのクリニックの記事（小児科専門医の監修、2026年11月16日更新）", url: "https://www.besta-kids.jp/2025/05/25/1988/" },
+      { name: "厚生労働省「薬価基準収載品目リスト」内用薬（令和8年12月15日適用。粉がある薬の数を数えた）", url: "https://www.mhlw.go.jp/topics/2026/04/tp20260401-01.html" },
+      { name: "岡山大学病院 薬剤部「薬の窓口 No.192」", url: "https://www.pharm.hospital.okayama-u.ac.jp/kanja/pdf/192.pdf" },
     ])));
   window.addEventListener("hashchange", () => route());
   // 画像の画面は、✕ か外側（暗いところ）を押すと閉じる。Esc はブラウザが閉じる
