@@ -57,7 +57,7 @@ const CASES = [
   // 2026-12-19 もれの検査で足した: その言葉だけを入れたとき、形がちがう薬袋、一覧がない病気、準備中の読み
   ["きかんしえん", "disease", (a) => a.names[0] === "気管支炎"], ["きかんしえんの薬", "disease"], ["夜泣き・かんしゃく", "disease"], ["せき・たん", "disease"],
   ["のどの腫れをおさえる薬", "kind", (a) => a.key === "nodo"], ["熱・痛みの薬", "kind", (a) => a.key === "netsu"], ["夜泣き・かんしゃくの漢方", "kind", (a) => a.key === "yonaki"], ["乳酸菌の薬", "kind", (a) => a.key === "onaka"],
-  ["ヘルパンギーナ", "guide", (a) => a.why === "disease"], ["りんご病", "guide", (a) => a.why === "disease"], ["突発性発疹", "guide", (a) => a.why === "disease"], ["みずぼうそう", "guide", (a) => a.why === "disease"], ["プール熱", "guide", (a) => a.why === "disease"],
+  ["ヘルパンギーナ", "guide", (a) => a.why === "disease"], ["りんご病", "guide", (a) => a.why === "disease"], ["突発性発疹", "guide", (a) => a.why === "disease"], ["プール熱", "guide", (a) => a.why === "disease"],
   ["かぜ ヨーグルト", "disease"], ["熱 ヨーグルト", "disease"], ["いぼ ヨーグルト", "disease"],
   ["メプチン顆粒", "choose", (a) => a.confirm === true], ["アセトアミノフェン原末", "choose", (a) => a.confirm === true], ["クラリス細粒", "choose", (a) => a.confirm === true], ["アスベリン細粒", "choose", (a) => a.confirm === true],
   ["カロナール細粒", "drug"], ["アセトアミノフェン細粒", "drug"], ["抑肝散", "choose", (a) => a.confirm === false], ["五苓散", "drug"], ["ツムラ抑肝散エキス顆粒", "choose", (a) => a.confirm === false], ["トランサミン散", "drug"],
@@ -138,6 +138,12 @@ const CASES = [
   ["クラリス→今朝牛乳でいい？", "mix", (a) => a.rows[0] && a.rows[0].food === "牛乳"], ["クラリス→昨日夜牛乳でいい？", "mix", (a) => a.rows[0] && a.rows[0].food === "牛乳"], ["クラリス→一応牛乳でいい？", "mix", (a) => a.rows[0] && a.rows[0].food === "牛乳"],
   ["泣かないで飲めた", "say"], ["こぼさず飲めたよ", "say"], ["苦くないって飲めたよ", "say"], ["やっと一人で飲めたね", "say"], ["飲めたか怪しい", "howto"], ["飲めたように見えただけ", "guide"], ["おくすり飲めたねって使える？", "jelly"],
   ["あああ", "guide", (a) => a.why === "unknown"], ["今日は天気がいい", "guide", (a) => a.why === "unknown"], ["明日は保育園", "guide"], ["パパが帰ってこない", "guide", (a) => a.why === "unknown"],
+  // 2026-12-26 に足した病気と種類（24個の薬を、病気で探せるようにした）。薬の後の体の変化（下痢した、眠れない など）は、今までどおり「薬剤師に聞く」
+  ["みずぼうそう", "disease", (a) => a.names[0] === "水ぼうそう（水痘）"], ["水痘", "disease"], ["ヘルペス", "disease"], ["てんかん", "disease", (a) => a.names[0] === "てんかん"], ["川崎病", "disease"], ["ネフローゼ", "disease"],
+  ["下痢", "disease", (a) => a.names.length === 2 && a.names.includes("下痢") && a.names.some((n) => n.startsWith("胃腸炎"))], ["げり", "disease", (a) => a.names.length === 2],
+  ["下痢止め", "kind", (a) => a.key === "geri"], ["てんかんの薬", "kind", (a) => a.key === "tenkan"], ["整腸剤", "kind", (a) => a.key === "onaka"],
+  ["食欲不振", "disease"], ["不眠", "disease"], ["寝つきが悪い", "disease"],
+  ["クラリスを飲んだら下痢した", "pro", (a) => !a.urgent], ["薬を飲んでから眠れない", "pro", (a) => !a.urgent], ["薬を飲むと食欲がない", "pro", (a) => !a.urgent], ["下痢が続く", "pro", (a) => !a.urgent],
   // 2026-12-25 にまとめて足した薬（2026-12-26 に、準備中の2つと、食べ物の無い12個を外した。準備中は0個）
   ["アシクロビル", "choose", (a) => a.hits.length === 2], ["アシクロビルDS 牛乳", "mix", (a) => name(a) === "アシクロビルドライシロップ" && a.rows[0].mark === "good"], ["ゾビラックス アイス", "mix", (a) => a.rows[0].mark === "easy"],
   ["オキサトミド オレンジジュース", "mix", (a) => a.rows[0].mark === "avoid"], ["セルテクト", "notfound"], ["アストリック", "notfound"], ["タンナルビン 牛乳", "mix", (a) => name(a) === "タンニン酸アルブミン" && a.rows[0].mark === "avoid"],

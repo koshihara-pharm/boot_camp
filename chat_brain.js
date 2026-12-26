@@ -269,9 +269,14 @@ function createChatBrain(D, W) {
   const EXACT_KIND = new Map();
   Object.keys(KINDS || {}).forEach((k) => EXACT_KIND.set(norm(KINDS[k].label), k));
   KIND_WORDS.forEach(([k, list]) => list.forEach((w) => { if (!EXACT_KIND.has(w)) EXACT_KIND.set(w, k); }));
+  // 同じ言葉が2つの病気にあるとき（「下痢」は、胃腸炎と下痢）は、両方を返す（2026-12-26）
   const EXACT_DISEASE = new Map();
-  (DISEASES || []).forEach((x) => EXACT_DISEASE.set(norm(x.name), x.name));
-  DISEASE_WORDS.forEach((x) => { if (!EXACT_DISEASE.has(x.w)) EXACT_DISEASE.set(x.w, x.name); });
+  (DISEASES || []).forEach((x) => EXACT_DISEASE.set(norm(x.name), [x.name]));
+  DISEASE_WORDS.forEach((x) => {
+    const list = EXACT_DISEASE.get(x.w) || [];
+    if (!list.includes(x.name)) list.push(x.name);
+    EXACT_DISEASE.set(x.w, list);
+  });
   // 病気の名前の読みの中に、医療上の判断の言葉が入ってしまうもの（「きかんしえん」の「きかん」）。判断の言葉を探す前に抜く
   const PRO_MASK = ["きかんしえん", "夜泣きかんしゃく", "よなきかんしゃく"].map(norm);
   // 薬袋の形（細粒・顆粒など）が、サイトの薬の形とちがうか（index.html の検索と同じ決まり。例: メプチン顆粒 → メプチンドライシロップ とは決めない）
@@ -349,7 +354,7 @@ function createChatBrain(D, W) {
     if (isUrgent(t, { hasDrug: drugs.groups.length > 0, hasFood: foodsNow.terms.length > 0 })) return done({ type: "pro", urgent: true });
 
     // その言葉だけを入れたとき（上の EXACT_KIND、EXACT_DISEASE）。急ぐ言葉のほうが先（「のどが腫」は急ぎのまま）。種類の名前だけは、急ぐ言葉より先に見る
-    if (EXACT_DISEASE.has(t)) return { type: "disease", names: [EXACT_DISEASE.get(t)] };
+    if (EXACT_DISEASE.has(t)) return { type: "disease", names: EXACT_DISEASE.get(t).slice() };
     if (L.diseaseUnknown.includes(t)) return done({ type: "guide", why: "disease" });
 
     // 「別の薬だよ」と言われたら、話していた薬を取り消す（この後の、どの答えよりも先に）
