@@ -491,7 +491,7 @@
   <section id="list-page" hidden>
     <button class="back" data-go="" type="button">← 戻る</button>
     <h1>薬の一覧</h1>
-    <p class="lead">あいうえお順です。「準備中」の薬は、味と混ぜていい食べ物をこれから載せます。</p>
+    <p class="lead">あいうえお順です。<span id="list-prep-note">「準備中」の薬は、味と混ぜていい食べ物をこれから載せます。</span></p>
     <input id="q2" type="search" placeholder="一覧から探す" autocomplete="off" aria-label="一覧から探す">
     <ul id="all-list" class="list"></ul>
     <!-- 一覧にない薬も送れるように、一覧の一番下にフォームへのリンクを置く（2026-11-11 ユーザーの指示） -->
@@ -581,7 +581,7 @@
 </dialog>
 
 <!-- data.js を直したら ?v= の日付も変える。古い data.js をブラウザが使い続けないようにするため -->
-<script src="data.js?v=2026-12-26b"></script>
+<script src="data.js?v=2026-12-26c"></script>
 <!-- チャットの「言葉を読むしくみ」。トップの検索で見つからないときに、同じしくみで探す（2026-12-19 もれの検査。チャットでは出るのにトップでは出ない言葉をなくす） -->
 <script src="chat_words.js?v=2026-12-19b"></script>
 <script src="chat_brain.js?v=2026-12-25a"></script>
@@ -846,6 +846,8 @@
     }));
   }
   // チャットと同じ読み方で探す（言葉の一覧は chat_words.js）。トップの検索で見つからないときと、病気の言い方に使う
+  // 準備中の薬が1つも無いときは、一覧の「準備中」の説明を出さない（2026-12-26）
+  if (!PREPARING.length) document.getElementById("list-prep-note").hidden = true;
   const chatBrain = typeof createChatBrain === "function" && typeof CHAT_WORDS !== "undefined" ? createChatBrain({ DRUGS, PREPARING, FACTS, KINDS, DISEASES }, CHAT_WORDS) : null;
   function brainAnswer(query) {
     if (!chatBrain || query.length < 2) return null;

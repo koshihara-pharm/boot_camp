@@ -18,8 +18,8 @@ const CASES = [
   ["カルボシステイン 飲まない", "choose"], ["アスベリン", "choose", (a) => a.hits.length === 2], ["ビオフェルミン", "choose", (a) => a.hits.length === 3],
   ["抑肝散加陳皮半夏", "drug"], ["小青龍湯", "drug"], ["しょうせいりゅうとう", "drug"], ["ごれいさん", "drug"],
   ["クラリズ", "choose", (a) => a.confirm && a.hits.some((h) => name(h) === "クラリスドライシロップ")],
-  ["アスペリン", "choose", (a) => a.confirm], ["ムコダイ", "choose"], ["タミフ", "choose", (a) => a.confirm], ["メイアクト", "drug"], ["エレンタール", "choose"], ["クラリ", "choose"], ["カロナール", "drug"], ["かろなーる", "drug"], ["カロナル", "drug"],
-  ["デパケン", "drug", (a) => name(a) === "デパケン細粒"], ["ポララミン散", "preparing"], ["ポララミン", "drug", (a) => name(a) === "ポララミンドライシロップ"],
+  ["アスペリン", "choose", (a) => a.confirm], ["ムコダイ", "choose"], ["タミフ", "choose", (a) => a.confirm], ["メイアクト", "drug"], ["エレンタール", "notfound"], ["クラリ", "choose"], ["カロナール", "drug"], ["かろなーる", "drug"], ["カロナル", "drug"],
+  ["デパケン", "drug", (a) => name(a) === "デパケン細粒"], ["ポララミン散", "notfound"], ["ポララミン", "notfound"],
   // 薬 ＋ 食べ物
   ["クラリス ヨーグルト", "mix", (a) => a.rows[0].food === "ヨーグルト" && a.rows[0].mark === "avoid"],
   ["クラリスはヨーグルトにまぜていい？", "mix"], ["クラリスにアイス", "mix", (a) => a.rows[0].mark === "easy"],
@@ -61,7 +61,7 @@ const CASES = [
   ["かぜ ヨーグルト", "disease"], ["熱 ヨーグルト", "disease"], ["いぼ ヨーグルト", "disease"],
   ["メプチン顆粒", "choose", (a) => a.confirm === true], ["アセトアミノフェン原末", "choose", (a) => a.confirm === true], ["クラリス細粒", "choose", (a) => a.confirm === true], ["アスベリン細粒", "choose", (a) => a.confirm === true],
   ["カロナール細粒", "drug"], ["アセトアミノフェン細粒", "drug"], ["抑肝散", "choose", (a) => a.confirm === false], ["五苓散", "drug"], ["ツムラ抑肝散エキス顆粒", "choose", (a) => a.confirm === false], ["トランサミン散", "drug"],
-  ["PL", "preparing"], ["ぴーえる", "preparing"], ["ばるぷろさん", "choose", (a) => a.hits.length === 2],
+  ["PL", "guide"], ["ぴーえる", "guide"], ["ばるぷろさん", "choose", (a) => a.hits.length === 2],
   ["のどが腫れてる", "pro", (a) => a.urgent], ["葛根湯", "notfound"],
   // 飲ませ方
   ["飲ませ方が分からない", "howto", (a) => a.age === null], ["飲んでくれない", "howto"], ["昨日から急に飲まなくなった", "howto"], ["全部吐き出しちゃう", "howto"], ["粉薬 吐き出す", "howto"],
@@ -123,7 +123,7 @@ const CASES = [
   ["クラリスと牛乳寒天", "mix", (a) => a.rows.length === 0 && a.unknown[0] === "牛乳寒天"], ["クラリスとお茶漬け", "mix", (a) => a.rows.length === 0], ["モビコールと卵スープ", "mix", (a) => a.rows.length === 0],
   ["クラリスと乳酸菌タブレット", "mix", (a) => a.rows.length === 0], ["クラリスとヨーグルト味のグミ", "mix", (a) => a.rows.length === 0], ["ヨクイニンと桃ジャム", "mix", (a) => a.rows.length === 0],
   ["クラリス 牛乳大丈夫？", "mix", (a) => a.rows[0].food === "牛乳" && a.rows[0].mark === "easy"], ["毎朝 牛乳でクラリス飲ませてる", "mix", (a) => a.rows[0].food === "牛乳"], ["小建中湯 ココア", "mix", (a) => a.rows.length === 1],
-  ["クラリス→PL→プリンなら", "guide", (a) => a.why === "food"], ["クラリス→タベジール→プリンなら", "mix", (a) => name(a) === "タベジール散" && a.unknown[0] === "プリン"], ["クラリス→カロナール錠→プリンなら", "guide", (a) => a.why === "food"], ["クラリス→別の薬だよ飲み忘れた→プリンは", "guide", (a) => a.why === "food"],
+  ["クラリス→タベジール→プリンなら", "guide", (a) => a.why === "food"], ["クラリス→カロナール錠→プリンなら", "guide", (a) => a.why === "food"], ["クラリス→別の薬だよ飲み忘れた→プリンは", "guide", (a) => a.why === "food"],
   ["5歳→二歳3ヶ月→飲ませ方教えて", "howto", (a) => a.age === "toddler"], ["5歳→いっさい→飲ませ方教えて", "howto", (a) => a.age === null], ["なにさいから飲める？", "guide"], ["何歳から飲める", "pro", (a) => !a.urgent], ["2歳から飲ませ方かわる？", "howto"],
   ["一包の半量でええ？", "pro"], ["錠剤を粉にしたい", "pro"], ["100μgでいい？", "pro"], ["息子の粉薬を倍量飲ませてもいい？", "pro", (a) => !a.urgent], ["倍飲ませたい", "pro", (a) => !a.urgent],
   ["意識がはっきりしない", "pro", (a) => a.urgent], ["手足が冷たい", "pro", (a) => a.urgent], ["全身が真っ赤", "pro", (a) => a.urgent], ["呼吸が苦しそう", "pro", (a) => a.urgent], ["唇が紫", "pro", (a) => a.urgent],
@@ -138,10 +138,10 @@ const CASES = [
   ["クラリス→今朝牛乳でいい？", "mix", (a) => a.rows[0] && a.rows[0].food === "牛乳"], ["クラリス→昨日夜牛乳でいい？", "mix", (a) => a.rows[0] && a.rows[0].food === "牛乳"], ["クラリス→一応牛乳でいい？", "mix", (a) => a.rows[0] && a.rows[0].food === "牛乳"],
   ["泣かないで飲めた", "say"], ["こぼさず飲めたよ", "say"], ["苦くないって飲めたよ", "say"], ["やっと一人で飲めたね", "say"], ["飲めたか怪しい", "howto"], ["飲めたように見えただけ", "guide"], ["おくすり飲めたねって使える？", "jelly"],
   ["あああ", "guide", (a) => a.why === "unknown"], ["今日は天気がいい", "guide", (a) => a.why === "unknown"], ["明日は保育園", "guide"], ["パパが帰ってこない", "guide", (a) => a.why === "unknown"],
-  // 2026-12-25 にまとめて足した薬（準備中は、幼児用PL配合顆粒とポララミン散だけになった）
+  // 2026-12-25 にまとめて足した薬（2026-12-26 に、準備中の2つと、食べ物の無い12個を外した。準備中は0個）
   ["アシクロビル", "choose", (a) => a.hits.length === 2], ["アシクロビルDS 牛乳", "mix", (a) => name(a) === "アシクロビルドライシロップ" && a.rows[0].mark === "good"], ["ゾビラックス アイス", "mix", (a) => a.rows[0].mark === "easy"],
   ["オキサトミド オレンジジュース", "mix", (a) => a.rows[0].mark === "avoid"], ["セルテクト", "notfound"], ["アストリック", "notfound"], ["タンナルビン 牛乳", "mix", (a) => name(a) === "タンニン酸アルブミン" && a.rows[0].mark === "avoid"],
-  ["テオフィリン", "choose", (a) => a.hits.length === 2], ["セレニカ", "drug", (a) => name(a) === "セレニカR顆粒"], ["イーケプラ プリン", "mix", (a) => a.rows[0].mark === "good"], ["ミノマイシン 牛乳", "mix", (a) => a.rows[0].mark === "avoid"],
+  ["テオフィリン", "drug", (a) => name(a) === "テオフィリン徐放ドライシロップ"], ["セレニカ", "drug", (a) => name(a) === "セレニカR顆粒"], ["イーケプラ プリン", "mix", (a) => a.rows[0].mark === "good"], ["ミノマイシン 牛乳", "mix", (a) => a.rows[0].mark === "avoid"],
 ];
 
 let bad = 0;
