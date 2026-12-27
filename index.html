@@ -88,7 +88,7 @@
   button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
   /* ---- 題と見出し ---- */
-  #howto-page > h1, #list-page > h1, #combo-page > h1 { margin: 18px 0 14px; font-size: 26px; color: var(--title); letter-spacing: 0.03em; }
+  #howto-page > h1, #list-page > h1, #combo-page > h1, #column-page > h1 { margin: 18px 0 14px; font-size: 26px; color: var(--title); letter-spacing: 0.03em; }
   .worry-title, .section-title { margin: 30px 0 10px; font-size: 19px; color: var(--text); }
   .flow-group, .pick-label { margin: 26px 0 8px; font-size: 17px; font-weight: 700; color: var(--text); }
   .pick-label { margin-top: 8px; }
@@ -436,13 +436,11 @@
         <button type="button" data-go="howto"><img class="ic" src="img/fluent/star.svg" alt=""><span class="lbl"><span class="nw">おすすめの</span><span class="nw">粉薬の飲ませ方</span></span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
         <button type="button" data-focus="mix" data-hint="上の欄に、粉薬の名前を入れてください"><img class="ic" src="img/fluent/custard.svg" alt=""><span class="lbl"><span class="nw">粉薬、</span><span class="nw">混ぜていい？</span></span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
         <button type="button" data-focus="taste" data-hint="上の欄に、粉薬の名前を入れてください"><img class="ic" src="img/fluent/powder.svg" alt=""><span class="lbl">粉薬の味</span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
-        <!-- 座薬の入れ方の動画（2026-12-21 ユーザーの指示「トップに足して」。粉薬だけにとらわれないサイトにする方針の、最初の1つ）。押すと動画が開く -->
-        <button type="button" data-video="zayaku"><img class="ic" src="img/fluent/zayaku.svg" alt=""><span class="lbl">座薬の<br>入れ方</span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
-        <!-- 目薬のさし方の動画（2026-12-23 ユーザーの指示「お薬サポートに出していいです」）。座薬と同じ形 -->
-        <button type="button" data-video="megusuri"><img class="ic" src="img/fluent/megusuri.svg" alt=""><span class="lbl">目薬の<br>さし方</span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
-        <!-- シロップが苦手な子への動画（2026-12-26 ユーザーの指示。冷やす → 出してすぐ → 粉があるものも多い）。座薬と同じ形 -->
-        <button type="button" data-video="syrup"><img class="ic" src="img/fluent/syrup.svg" alt=""><span class="lbl">シロップが<br>苦手な子に</span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
-        <button type="button" data-video="debut"><img class="ic" src="img/fluent/jozai.svg" alt=""><span class="lbl">錠剤デビュー、<br>いつから？</span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
+      </div>
+      <!-- 粉薬のほかの話（座薬・目薬・シロップ・錠剤の動画）は、コラムの画面（#column）にまとめた（2026-12-27 ユーザーの指示「お困りごとが多くなっている」） -->
+      <h2 class="worry-title">コラム</h2>
+      <div class="worry">
+        <button type="button" data-go="column"><img class="ic" src="img/fluent/column.svg" alt=""><span class="lbl"><span class="nw">座薬・目薬・</span><span class="nw">シロップ・錠剤</span></span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
       </div>
       <div class="lace" aria-hidden="true"></div>
       </div>
@@ -487,6 +485,21 @@
       <li>1歳未満の赤ちゃんに、ハチミツは使えません</li>
       <li>出どころ: <a href="https://www.pmda.go.jp/safety/consultation-for-patients/on-drugs/qa/0008.html" target="_blank" rel="noopener">PMDA くすりQ&amp;A</a></li>
     </ul>
+  </section>
+
+  <!-- コラムの画面（2026-12-27）。粉薬のほかの話の動画を、ここにまとめる。押すと動画が開く -->
+  <section id="column-page" hidden>
+    <button class="back" data-go="" type="button">← 戻る</button>
+    <h1>コラム</h1>
+    <div class="worry">
+        <!-- 座薬の入れ方の動画（2026-12-21 ユーザーの指示「トップに足して」。粉薬だけにとらわれないサイトにする方針の、最初の1つ）。押すと動画が開く -->
+        <button type="button" data-video="zayaku"><img class="ic" src="img/fluent/zayaku.svg" alt=""><span class="lbl">座薬の<br>入れ方</span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
+        <!-- 目薬のさし方の動画（2026-12-23 ユーザーの指示「お薬サポートに出していいです」）。座薬と同じ形 -->
+        <button type="button" data-video="megusuri"><img class="ic" src="img/fluent/megusuri.svg" alt=""><span class="lbl">目薬の<br>さし方</span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
+        <!-- シロップが苦手な子への動画（2026-12-26 ユーザーの指示。冷やす → 出してすぐ → 粉があるものも多い）。座薬と同じ形 -->
+        <button type="button" data-video="syrup"><img class="ic" src="img/fluent/syrup.svg" alt=""><span class="lbl">シロップが<br>苦手な子に</span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
+        <button type="button" data-video="debut"><img class="ic" src="img/fluent/jozai.svg" alt=""><span class="lbl">錠剤デビュー、<br>いつから？</span><svg class="arrow" viewBox="0 0 32 24" aria-hidden="true"><path d="M2 9h17V3l11 9-11 9v-6H2z" fill="currentColor"/></svg></button>
+    </div>
   </section>
 
   <section id="list-page" hidden>
@@ -628,6 +641,7 @@
     howto: document.getElementById("howto-page"),
     list: document.getElementById("list-page"),
     combo: document.getElementById("combo-page"),
+    column: document.getElementById("column-page"),
     line: document.getElementById("line-page"),
   };
   const q = document.getElementById("q");
@@ -1460,7 +1474,7 @@
     back.dataset.go = returnTo;
     back.textContent = returnTo === "list" ? "← 薬の一覧に戻る" : "← 薬を選び直す";
 
-    screens.pick.hidden = !(hash === "" || (!drug && hash !== "howto" && hash !== "list" && hash !== "combo" && !(hasLine && hash === "line")));
+    screens.pick.hidden = !(hash === "" || (!drug && hash !== "howto" && hash !== "list" && hash !== "combo" && hash !== "column" && !(hasLine && hash === "line")));
     screens.line.hidden = !(hasLine && hash === "line");
     // 下のタブは、いまの画面に印をつける（薬局の LINE の画面のほかは、ホーム）
     const tab = hasLine && hash === "line" ? "line" : "";
@@ -1469,6 +1483,7 @@
     screens.howto.hidden = hash !== "howto";
     screens.list.hidden = hash !== "list";
     screens.combo.hidden = hash !== "combo";
+    screens.column.hidden = hash !== "column";
     if (!screens.combo.hidden) renderCombo();
     // 飲ませ方は1つだけ。開いている画面へ動かす
     const slot = drug ? "detail-howto-slot" : !screens.howto.hidden ? "howto-page-slot" : null;
