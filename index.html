@@ -325,6 +325,12 @@
   #card-view .card-close { flex: none; min-height: 44px; }
   #card-view img { display: block; width: 100%; height: auto; border-radius: 12px; -webkit-touch-callout: default; }
   #card-view video { display: block; width: 100%; max-height: calc(100dvh - 170px); border-radius: 12px; background: #000; }
+  #card-view.has-steps video { max-height: 46dvh; }
+  #card-steps h3 { margin: 22px 0 0; font-size: 19px; font-weight: 700; color: var(--text); }
+  #card-steps figure { margin: 12px 0 0; padding: 0 0 12px; border-radius: 12px; background: #fff8ee; overflow: hidden; }
+  #card-steps figure img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 0; }
+  #card-steps figcaption { margin: 10px 14px 0; font-size: 17px; font-weight: 700; line-height: 1.6; color: var(--text); }
+  #card-steps figcaption small { display: block; font-size: 15px; font-weight: 500; }
   #card-view .card-hint { margin: 10px 0 0; text-align: center; font-weight: 700; color: var(--ink); text-wrap: balance; }
 
   @media (max-width: 350px) {
@@ -591,6 +597,8 @@
   <video controls playsinline preload="none" hidden></video>
   <p class="card-hint">画像を長押し →「写真に保存」</p>
   <!-- 座薬と目薬の動画の出どころ（2026-12-23）。飲ませ方の動画の出どころは、飲ませ方の画面の下にある -->
+  <!-- 動画と同じ中身を、絵と文でも読めるようにする（2026-12-27 ユーザーの指示。最初は錠剤デビュー） -->
+  <div id="card-steps"></div>
   <div id="card-refs"></div>
 </dialog>
 
@@ -1277,6 +1285,8 @@
     img.alt = alt;
     img.hidden = false;
     dlg.querySelector("video").hidden = true;
+    dlg.classList.remove("has-steps");
+    document.getElementById("card-steps").replaceChildren();
     document.getElementById("card-refs").replaceChildren();
     dlg.showModal();
   }
@@ -1303,10 +1313,19 @@
   // 動画のサムネイル（表紙の絵。動画から1コマ切り出したもの）。名前は動画と同じ（video/thumb/temoto-やり方.jpg）
   const videoThumb = (name) => `video/thumb/${VIDEOS[name].match(/video\/(.+)-usagi\.mp4/)[1]}.jpg?v=${VIDEO_V}`;
   // sources を渡すと、動画の下に「参考にした資料」を閉じた形で出す
-  function openVideo(title, src, label, poster, sources) {
+  function openVideo(title, src, label, poster, sources, steps) {
     const dlg = document.getElementById("card-view");
     dlg.querySelector(".card-title").textContent = title;
-    dlg.querySelector(".card-hint").textContent = "音を出さなくても、画面の文で分かります";
+    dlg.querySelector(".card-hint").textContent = steps ? "下に、絵と文の説明もあります" : "音を出さなくても、画面の文で分かります";
+    // steps: 動画と同じ中身を、絵と文で読むための並び。{ h: 見出し } か { img, alt, text, sub }
+    dlg.classList.toggle("has-steps", !!steps);
+    document.getElementById("card-steps").replaceChildren(...(steps || []).map((x) => x.h
+      ? el("h3", { text: x.h })
+      : el("figure", {}, [
+          el("img", { src: x.img, alt: x.alt, width: "640", height: "480", loading: "lazy" }),
+          el("figcaption", {}, [x.text, ...(x.sub ? [el("small", { text: x.sub })] : [])]),
+        ])));
+    dlg.scrollTop = 0;
     dlg.querySelector("img").hidden = true;
     const v = dlg.querySelector("video");
     v.poster = poster || "";   // 再生する前に、サムネイルの絵を出す（前は黒い箱だった）
@@ -1550,6 +1569,16 @@
   document.querySelectorAll("[data-video=debut]").forEach((b) => b.addEventListener("click", () =>
     openVideo("錠剤デビュー、いつから？", temoto("debut"), "錠剤を始める時期の目安と飲み方の動画", `video/thumb/temoto-debut.jpg?v=${VIDEO_V}`, [
       { name: "富士フイルム富山化学「うちの子も そろそろ錠剤デビューできるかな？」（2025年10月作成）", url: "https://pharmaceutical-jp.fujifilm.com/ozex/tool/ozx_tools_12.pdf" },
+    ], [
+      // 文は動画の字幕と同じ（資料の4〜5ページ）。絵は動画の絵を横長に切ったもの（img/column）
+      { h: "いつから？" },
+      { img: "img/column/debut_1.webp", alt: "立っている男の子の絵", text: "一般的に、5歳くらいから", sub: "飲める時期には、個人差があります" },
+      { img: "img/column/debut_2.webp", alt: "小皿にのった小さなラムネの絵", text: "小さなラムネを、噛まずに飲める", sub: "それが、始めるきっかけの1つ" },
+      { img: "img/column/debut_3.webp", alt: "ランドセルを背負った子どもの絵", text: "入学や進級も、いいきっかけ", sub: "子ども自身が、成長を感じられる時期です" },
+      { h: "飲み方" },
+      { img: "img/column/debut_4.webp", alt: "いすに座って、水のコップを持つ子どもの絵", text: "体を起こして、先に少しの水で口をしめらせます" },
+      { img: "img/column/debut_5.webp", alt: "子どもが、錠剤を舌の奥のほうに置いている絵", text: "錠剤は、舌の奥のほうに置きます", sub: "水はコップ半分から1杯。しっかり飲みます" },
+      { img: "img/column/debut_6.webp", alt: "大人の手が、笑顔の子どもの頭をなでている絵", text: "子どものペースで、少しずつ", sub: "挑戦できたら、ほめましょう" },
     ])));
   window.addEventListener("hashchange", () => route());
   // 画像の画面は、✕ か外側（暗いところ）を押すと閉じる。Esc はブラウザが閉じる
