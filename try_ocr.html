@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>写真で探す（見本）｜子どものお薬サポート</title>
+<!-- 見本（2026-12-24 ユーザーの指示「OCR入れたい。薬情を写真撮ったら、薬検索できるようにしたい」「一瞬でできるまで」）。サイトのどこからも、まだつないでいない -->
+<!-- 写真は、この端末の中だけで読む。写真も、読んだ文字も、どこにも送らず、残さない。Clarity・GA4 は入れない -->
+<!-- 文字を読む道具（onnxruntime-web: MIT、PP-OCR のモデル: Apache-2.0）は、このページと同じ場所（ocr/）に置いたものを読む。外には何も取りに行かない（字の形だけ Google Fonts） -->
+<!-- 読む流れ: ocr/worker.js（まとめ役）と ocr/engine.js（モデルを動かす係。いくつか同時に動く）→ ocr/ppocr_core.js（文字の場所をさがす・読む）→ ocr/ocr_scan.js（薬の名前の行から先に読む）→ ocr_match.js（data.js の名前と見くらべる）→ ocr/ocr_names.js（読み取った名前の一覧にする） -->
+<!-- 画面には、読み取った薬の名前を、サイトにない薬も全部ならべて、1つずつ「照合した結果」をつける（2026-12-28 ユーザー「ちゃんと読み取ってることが分かるように」） -->
+<script>
+  // まだ本番に出していない（2026-12-28 ユーザー「本番にはまだださなくていい」）。公開中のサイトで開いたら、トップへもどす。出すと決めたら、HONBAN の行と、下の「!HONBAN」を外す
+  var HONBAN = location.hostname === "koshihara-pharm.github.io";
+  if (HONBAN) location.replace("./");
+  // ページを開いたら、すぐに読む係を用意しはじめる（写真を選んでからの待ち時間をへらす）
+  // 確かめ用: ?lanes=数字 で、同時に動かす係の数を変えられる（0 は、係を分けない）
+  var ocrWorkerUrl = "ocr/worker.js" + (function () {
+    var q = [];
+    if (/[?&]lanes=(\d)/.test(location.search)) q.push("lanes=" + RegExp.$1);
+    if (/[?&]gpu=1/.test(location.search)) q.push("gpu=1"); // 試し: 計算を WebGPU に任せる
+    return q.length ? "?" + q.join("&") : "";
+  })();
+  var ocrWorker = null;
+  try { if (!HONBAN) ocrWorker = new Worker(ocrWorkerUrl); } catch (e) { ocrWorker = null; }
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700&display=swap">
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #fff4f6; --card: #ffffff; --text: #3d2f28; --muted: #6f5f56; --line: #eadfd8; --info: #f8f3ef;
+    --title: #c4611a; --ink: #ad5118; --orange: #f5b783; --orange-soft: #fdf1e6; --accent: #2a6fa3;
+    --font: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    --row-shadow: 0 2px 0 var(--line);
+    --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23ad5118' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.2 2 8.4 6 4.2 10'/%3E%3C/svg%3E");
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 17px; font-weight: 500; line-height: 1.7; }
+  main { max-width: 480px; margin: 0 auto; padding: 14px 16px 48px; }
+  .back { display: inline-block; padding: 10px 0; color: var(--accent); font-size: 15px; text-decoration: none; }
+  h1 { margin: 6px 0 14px; font-size: 26px; line-height: 1.4; color: var(--title); letter-spacing: 0.03em; }
+  h2 { margin: 22px 0 10px; font-size: 19px; line-height: 1.5; }
+  .shoot { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 60px; padding: 12px 16px; border: 0; border-radius: 16px; background: var(--orange); color: var(--text); font: inherit; font-weight: 700; box-shadow: 0 3px 0 #d9925a; cursor: pointer; }
+  .shoot:active { transform: translateY(2px); box-shadow: none; }
+  .shoot input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .shoot:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+  /* 保存してある写真から選ぶ（2026-12-26 ユーザー「保存されている説明書は見られないの？」）。白い面のボタン。主役は、上の「撮る」のまま */
+  .shoot.pick { min-height: 52px; margin-top: 10px; border: 1.5px solid var(--line); background: var(--card); box-shadow: var(--row-shadow); }
+  .note { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+  .field-name { display: block; margin: 32px 0 6px; font-size: 17px; font-weight: 700; }
+  #scan { display: block; width: 100%; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); font: inherit; line-height: 1.6; resize: vertical; }
+  #scan:focus { outline: 3px solid var(--accent); outline-offset: 1px; }
+  /* 読んでいる間の知らせ。左に、選んだ写真を小さく出す（押せない情報なので、うすい色の面だけ） */
+  #state { display: flex; align-items: center; gap: 12px; margin: 16px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--info); font-size: 15px; }
+  #shot { flex: none; width: 56px; height: 56px; object-fit: cover; border-radius: 10px; background: var(--card); }
+  .state-main { flex: 1; min-width: 0; }
+  #bar { display: block; width: 100%; height: 8px; margin-top: 6px; accent-color: var(--ink); }
+  .ok { display: block; }
+  .check { width: 15px; height: 15px; margin-right: 6px; vertical-align: -2px; fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .rows { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .rows li { animation: pop 0.18s ease-out; }
+  @keyframes pop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .rows li { animation: none; } }
+  .rows a { position: relative; display: block; padding: 14px 50px 14px 16px; border: 1.5px solid var(--line); border-radius: 16px; background: var(--card); box-shadow: var(--row-shadow); color: inherit; font-weight: 700; text-decoration: none; }
+  .rows a::after { content: ""; position: absolute; right: 12px; top: 50%; width: 28px; height: 28px; margin-top: -14px; border-radius: 50%; background: var(--orange-soft) var(--chevron) center / 11px no-repeat; }
+  .rows a:active { transform: translateY(2px); box-shadow: none; }
+  /* 押せない行（サイトで見つからなかった薬）: うすい色の面だけ */
+  .rows .flat { padding: 10px 16px; border-radius: 12px; background: var(--info); }
+  .rows small { display: block; font-size: 13px; font-weight: 500; color: var(--muted); }
+  .rows .check { width: 13px; height: 13px; margin-right: 4px; }
+  .plain { margin: 10px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--info); font-size: 15px; }
+  .link { display: inline-block; margin-top: 4px; padding: 10px 0; color: var(--accent); font-size: 15px; }
+  button.link { border: 0; background: none; font: inherit; font-size: 15px; text-decoration: underline; cursor: pointer; }
+  details { margin-top: 28px; font-size: 13px; color: var(--muted); }
+  details pre { white-space: pre-wrap; word-break: break-all; margin: 8px 0 0; padding: 10px; border-radius: 10px; background: var(--card); font: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="index.html">← トップ</a>
+  <h1>写真で探す</h1>
+  <label class="shoot">お薬の説明書を撮る
+    <input id="file" type="file" accept="image/*" capture="environment" aria-label="お薬の説明書の写真を撮る">
+  </label>
+  <label class="shoot pick">スマホの写真から選ぶ
+    <input id="file-pick" type="file" accept="image/*" aria-label="スマホに保存してある、お薬の説明書の写真を選ぶ">
+  </label>
+  <p class="note">写真は、このスマホの中だけで読みます。どこにも送りません。</p>
+
+  <!-- 結果は、ボタンのすぐ下に出す（スクロールしなくても見えるように） -->
+  <div id="state" role="status" aria-live="polite" hidden>
+    <img id="shot" alt="選んだ写真" hidden>
+    <div class="state-main"><div id="state-text"></div><progress id="bar" max="1" value="0" aria-label="読み取りの進み"></progress></div>
+  </div>
+
+  <section id="result" hidden>
+    <h2 id="list-name"></h2>
+    <ul class="rows" id="list"></ul>
+    <p id="hint" hidden></p>
+    <a class="link" href="index.html">薬の名前で探す</a>
+  </section>
+  <button class="link" id="mihon" type="button">見本の写真でためす</button>
+
+  <!-- iPhone に入っている文字の読み取りを使う道（2026-12-24 の試し）。今の iPhone では、「テキストをスキャン」は「自動入力」の中にある（2026-12-28 に押し方を直した） -->
+  <label class="field-name" for="scan" id="scan-name">文字を入れて探す</label>
+  <textarea id="scan" rows="3" placeholder="薬の名前や、コピーした文字" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+  <p class="note" id="scan-how" hidden>長押し → 自動入力 → テキストをスキャン</p>
+
+  <details id="raw-box" hidden><summary id="raw-sum">読み取った文字（見本の確かめ用）</summary><pre id="raw"></pre></details>
+</main>
+
+<script src="data.js"></script>
+<script src="ocr_match.js"></script>
+<script src="ocr/ocr_names.js"></script>
+<script>
+(() => {
+  "use strict";
+  const match = createOcrMatch({ DRUGS, PREPARING });
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, props = {}, kids = []) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) { if (k === "text") n.textContent = v; else n.setAttribute(k, v); }
+    n.append(...kids);
+    return n;
+  };
+  // bar: null でメーターを消す、"wait" で「待っている」形、数字でその所まで
+  const say = (text, bar) => { $("state").hidden = false; if ($("state-text").textContent !== text) $("state-text").textContent = text; const b = $("bar"); b.hidden = bar === null; if (bar === "wait") b.removeAttribute("value"); else if (bar !== null) b.value = bar; };
+  // 読み終わりの知らせ（チェックの印つき。1行に1つ）
+  const check = () => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS("http://www.w3.org/2000/svg", "path"); s.setAttribute("class", "check"); s.setAttribute("viewBox", "0 0 14 14"); s.setAttribute("aria-hidden", "true"); p.setAttribute("d", "M2 7.6 5.4 11 12 3.4"); s.append(p); return s; };
+  const tell = (texts) => { if ($("state-text").textContent === texts.join("")) return; say("", null); $("state-text").replaceChildren(...texts.map((t) => el("span", { class: "ok" }, [check(), document.createTextNode(t)]))); };
+  const sec = (ms) => (ms / 1000).toFixed(1) + "秒", READING = "薬の名前を読み取っています…", kazu = (n) => n + (n < 10 ? "つ" : "個");
+  const ERR = "読めませんでした。電波のある所で、もう一度ためしてください。";
+  const Q = new URLSearchParams(location.search);
+  // 確かめ用（?log=口の番号。作る人が、スマホでの速さを知るため）: かかった時間などの「数字」だけを、このページを出しているパソコンの記録係に送る。
+  // 写真、読んだ文字、薬の名前は送らない。?log をつけなければ、何も送らない
+  const LOG = Number(Q.get("log")) || 0, SID = Math.random().toString(36).slice(2, 8);
+  const clean = (v) => String(v).replace(/https?:\/\/[^\s)）]+/g, "URL").slice(0, 200);
+  const log = (ev, o) => {
+    if (!LOG && !window.__ocrLog) return;
+    const m = Object.assign({ ev, sid: SID, at: Math.round(performance.now()) }, o);
+    if (window.__ocrLog) { try { window.__ocrLog(m); } catch (e) { /* 残せなくてもよい */ } } // 非公開のためしのページ（tools/ocr_bench/kojin_page.cjs）が、数字を受け取る所
+    if (LOG) { try { navigator.sendBeacon(location.protocol + "//" + location.hostname + ":" + LOG + "/log", JSON.stringify(m)); } catch (e) { /* 送れなくてもよい */ } }
+  };
+  log("open", { ua: navigator.userAgent, hc: navigator.hardwareConcurrency || null, mem: navigator.deviceMemory || null, sw: screen.width, sh: screen.height, dpr: window.devicePixelRatio || 1, secure: window.isSecureContext });
+  // 写真は、長い辺をこの大きさにしてから読む（大きいほど小さい字まで読めるが、用意に時間がかかる）。?work=数字 で変えて試せる
+  const WORK = Number(Q.get("work")) || 2400;
+  // iPhone・iPad だけ、カメラで文字を取りこむ押し方を出す（iPad は、パソコンの名前を名のるので、指でさわれるかも見る）。?ios=1 は、その画面の確かめ用
+  const IOS = Q.get("ios") === "1" || /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if (IOS) { $("scan-name").textContent = "文字をスキャンして探す"; $("scan").placeholder = "ここを長押し"; $("scan-how").hidden = false; }
+  // 薬の画面などへのリンクの前につける場所（非公開のためしのページから、公開中のサイトを開くため。ふだんは空）
+  const SITE = window.__ocrSite || "";
+  if (SITE) for (const a of document.querySelectorAll('a[href^="index.html"]')) a.href = SITE + a.getAttribute("href");
+  const SLOW = 8000; // 写真を選んでから、これだけたっても何も出ていなければ、ほかの道をすすめる（ミリ秒）
+
+  // ---- 読む係（ocr/worker.js）とのやりとり ----
+  let worker = null, workerState = "loading", readyInfo = null;
+  let seq = 0, active = 0, t0 = 0, tPrep = 0, settledAt = null, tBar = 0, raf = 0, sweep = 0, firstAt = null, lastAt = null, cues = 0, slow = false, readN = 0, seen = 0, ended = false;
+  let fixed = []; // 読み終わりのときの、行の順番（あとから見つかった薬で、並びが動かないように）
+  function startWorker(w) {
+    workerState = "loading";
+    try { worker = w || new Worker(window.ocrWorkerUrl); } catch (e) { worker = null; workerState = "failed"; return; }
+    worker.onmessage = onMessage;
+    worker.onerror = (e) => { console.error(e.message || e); broken(); };
+  }
+  // 読む係がこわれた。止めておいて、次の写真のときに作り直す
+  function broken() {
+    workerState = "failed";
+    if (worker) { try { worker.terminate(); } catch (e) { /* もう止まっている */ } worker = null; }
+    if (active) { say(ERR, null); active = 0; toTop(true); }
+  }
+  if (!HONBAN) startWorker(window.ocrWorker);
+
+  // メーターは、時間で、なめらかに進める（1行読むたびに動かすと、とちゅうで止まって見える）
+  function tick() {
+    raf = 0;
+    if (!active || settledAt !== null || workerState !== "ready") return;
+    $("bar").value = Math.max(sweep, Math.min(0.5, 1 - Math.exp(-(performance.now() - tBar) / 800)));
+    raf = requestAnimationFrame(tick);
+  }
+  function startBar() { tBar = performance.now(); say(slow && IOS ? $("state-text").textContent : READING, 0); if (!raf) raf = requestAnimationFrame(tick); }
+
+  // あたため: 用意ができたら、作りものの絵（架空の薬の説明書）を1回読んでおく。最初の写真だけ遅くなるのを防ぐ。写真が来たら、すぐやめる。
+  // ?warm=0 で、しない（くらべる用）
+  function warmUp() {
+    if (Q.get("warm") === "0" || active || !worker) return;
+    try {
+      const c = document.createElement("canvas");
+      c.width = 2400; c.height = 1800;
+      const g = c.getContext("2d", { willReadFrequently: true });
+      g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+      g.fillStyle = "#222"; g.font = "500 56px sans-serif"; g.textBaseline = "top";
+      ["おくすりの説明書", "カロナール細粒20%", "1日3回　毎食後　5日分", "ムコダインDS50%", "アスベリン散10%", "熱が高いときに使います"].forEach((s, i) => g.fillText(s, 160, 170 + i * 230));
+      g.fillText("1回1包", 1500, 400); g.fillText("1回1包", 1500, 860); g.fillText("1回1包", 1500, 1090);
+      const d = g.getImageData(0, 0, c.width, c.height);
+      c.width = c.height = 0;
+      worker.postMessage({ type: "scan", id: -1, warm: true, buffer: d.data.buffer, width: d.width, height: d.height }, [d.data.buffer]);
+    } catch (e) { /* あたためは、できなくてもよい */ }
+  }
+
+  // 見はり: 読んでいる途中で、読む係からの知らせが長く止まったら（スマホが読む係を止めた、など）、止まったままにしない
+  let lastMsg = 0;
+  setInterval(() => {
+    if (!active) return;
+    // 計算や電波のおそいスマホ: だまって待たせない。iPhone なら、早く読める道（下の欄）をすすめる
+    if (!slow && settledAt === null && !$("list").children.length && performance.now() - t0 > SLOW) { slow = true; log("slow", { ms: Math.round(performance.now() - t0), read: readN, state: workerState }); if (IOS) $("state-text").textContent = "時間がかかっています。下の「文字をスキャン」が早いです。"; }
+    const quiet = performance.now() - Math.max(lastMsg, t0);
+    if (quiet > (workerState === "ready" ? 25000 : 120000)) { console.error("読む係から、知らせが来ません"); log("watchdog", { quiet: Math.round(quiet), state: workerState }); broken(); }
+  }, 1000);
+
+  function onMessage(ev) {
+    const m = ev.data;
+    lastMsg = performance.now();
+    if (m.type === "ready") { workerState = "ready"; readyInfo = m; log("ready", { load: m.load, setup: m.setup, lanes: m.lanes, local: m.local, cores: m.cores, gpu: m.gpu, laneError: m.laneError ? clean(m.laneError) : null, waiting: !!active, eng: m.eng, webgpu: m.webgpu, coi: m.coi, net: m.net }); if (active && settledAt === null) startBar(); else warmUp(); return; }
+    if (m.type === "warmed") { window.__ocrWarm = m; if (readyInfo) readyInfo.warm = m; log("warmed", { ms: m.ms, stopped: m.stopped, det: m.det, rec: m.rec, calls: m.calls, bench: m.bench }); return; }
+    if (m.type === "fail") { console.error(m.message); log("fail", { message: clean(m.message) }); broken(); return; }
+    if (m.id !== active) return;
+    if (m.type === "error") { console.error(m.message); log("error", { message: clean(m.message), ms: Math.round(performance.now() - t0) }); say(ERR, null); active = 0; toTop(true); return; }
+    if (m.type === "progress") {
+      cues = m.cues || 0;
+      if (m.phase === "det") log("det", { ms: Math.round(performance.now() - t0), scan: m.ms, total: m.total });
+      else if (Math.floor(m.read / 10) > Math.floor(readN / 10)) log("lines", { ms: Math.round(performance.now() - t0), read: m.read });
+      readN = m.read;
+      // 薬の名前の行を読み終わった。ここで「読み取りました」「照合しました」と知らせる。サイトの薬が1つもなくても、ここで知らせる
+      // （サイトにない薬の名前が読めて、名前の列が分かったとき。残りの行は、このあと静かに読んで、見つかれば足す。2026-12-26: 前は、全部の行を読むまで待たせていた）
+      if (m.phase === "settled" && settledAt === null) { settle(); log("settled", { ms: Math.round(settledAt), scan: m.ms, read: m.read, total: m.total, cues, names: m.names.length, bad: m.names.filter((x) => x.bad).length, n: m.found.sure.length + m.found.maybe.length + m.found.preparing.length }); }
+      render(m.found, m.names);
+      if (m.phase === "settled") { /* 上で知らせた */ }
+      else if (m.phase === "sweep") { // 薬が見つからず、全部の行を読んでいる。止まって見えないよう、読んだ行の数を出す（2026-12-26 スマホで「先に進まない」）
+        sweep = 0.5 + (0.5 * m.read) / Math.max(1, m.total);
+        if (settledAt === null && !(slow && IOS)) $("state-text").textContent = `薬の名前をさがしています… ${m.read}/${m.total}行`;
+      }
+      return;
+    }
+    if (m.type === "done") {
+      cues = m.t.cues || 0;
+      if (settledAt === null) settle();
+      ended = true;
+      render(m.found, m.names);
+      const t = m.t, all = performance.now() - t0;
+      const head = `［かかった時間］写真の用意 ${sec(tPrep)}／文字の場所 ${sec(t.det)}／最初の薬 ${firstAt === null ? "—" : sec(firstAt)}／全部の薬 ${lastAt === null ? "—" : sec(lastAt)}／読み終わり ${sec(settledAt)}／残りの行まで ${sec(all)}\n［読んだもの］絵 ${t.w}×${t.h}、行 ${t.boxes}、読んだ回数 ${t.calls}${t.vertical ? "、横向き" : ""}${t.turned ? "、逆さま" : ""}${readyInfo ? `\n［用意］読みこみ ${sec(readyInfo.load)}、組み立て ${sec(readyInfo.setup)}${readyInfo.warm ? "、あたため " + sec(readyInfo.warm.ms) : ""}、読む係 ${readyInfo.lanes}${readyInfo.local ? "（まとめ役の中で1つ" + (readyInfo.laneError ? "。別の係は起こせず: " + readyInfo.laneError : "") + "）" : ""}${readyInfo.gpu ? "（WebGPU）" : readyInfo.gpuError ? "（WebGPU は使えず、ふつうの形）" : ""}（この端末の計算する所 ${readyInfo.cores}）` : ""}`;
+      $("raw").textContent = head + "\n\n" + m.lines.join("\n");
+      $("raw-box").hidden = false;
+      // 開かなくても、スクリーンショットに数字が残るように（見本の確かめ用）
+      $("raw-sum").textContent = `確かめ用（用意 ${readyInfo ? sec(readyInfo.load + readyInfo.setup) : "—"}・係 ${readyInfo ? readyInfo.lanes : "—"}・写真 ${sec(tPrep)}・読み終わり ${sec(settledAt)}・残りまで ${sec(all)}・${t.calls}行）`;
+      log("done", { prep: Math.round(tPrep), det: t.det, first: firstAt === null ? null : Math.round(firstAt), last: lastAt === null ? null : Math.round(lastAt), settled: Math.round(settledAt), all: Math.round(all), scan: t.total, rec: t.rec, calls: t.calls, boxes: t.boxes, lanes: t.lanes, cues: t.cues, w: t.w, h: t.h, turned: t.turned, vertical: t.vertical, detMs: t.detMs, names: m.names.length, bad: m.names.filter((x) => x.bad).length, nSure: m.found.sure.length, nMaybe: m.found.maybe.length, nPrep: m.found.preparing.length });
+      window.__ocr = { id: m.id, found: m.found, names: m.names, t: Object.assign({ prep: Math.round(tPrep), firstShown: firstAt === null ? null : Math.round(firstAt), lastShown: lastAt === null ? null : Math.round(lastAt), settledShown: Math.round(settledAt), all: Math.round(all) }, t), ready: readyInfo, lines: m.lines };
+      active = 0;
+    }
+  }
+  // 薬の名前の行を読み終わった（知らせの文は、render が出す。残りの行は、このあと静かに読んで、見つかれば足す）
+  function settle() { settledAt = performance.now() - t0; }
+
+  // 写真を、読む大きさの絵（色つき）にする。写真そのものは、どこにも残さない
+  async function toPixels(file) {
+    const bmp = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => createImageBitmap(file));
+    const scale = Math.min(1, WORK / Math.max(bmp.width, bmp.height));
+    const w = Math.max(1, Math.round(bmp.width * scale)), h = Math.max(1, Math.round(bmp.height * scale));
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    const g = c.getContext("2d", { willReadFrequently: true });
+    g.imageSmoothingQuality = "high";
+    g.drawImage(bmp, 0, 0, w, h);
+    if (bmp.close) bmp.close();
+    const d = g.getImageData(0, 0, w, h);
+    c.width = c.height = 0;
+    return { buffer: d.data.buffer, width: w, height: h };
+  }
+
+  // ---- 結果を出す ----
+  // 一般名で当たった薬（「モンテルカスト細粒」→ キプレス・シングレア）は、一般名の行を持つ薬1つにまとめて、一般名の画面を開く（index.html の ownGenericRow・genericLabel と同じ決まり）
+  const ownRow = (d) => !!d.generic && !!d.genericForm && !d.name.includes(d.generic);
+  const byGeneric = (h) => !!h.viaGeneric && ownRow(DRUGS[h.i]);
+  const label = (h) => (byGeneric(h) ? DRUGS[h.i].generic + DRUGS[h.i].genericForm : DRUGS[h.i].name);
+  const href = (h) => SITE + "index.html#drug-" + h.i + (byGeneric(h) ? "-g" : "");
+  const oneGeneric = (hits) => hits.filter((h) => { const g = DRUGS[h.i].generic, same = hits.filter((x) => h.viaGeneric && x.viaGeneric && DRUGS[x.i].generic === g); return same.length < 2 || h === (same.find(byGeneric) || same[0]); });
+
+  // 読み取った名前が、サイトの名前と同じか（「DS」と「ドライシロップ」、「小児用」のあるなしは、同じと見る）
+  const bare = (s) => match.key(s.replace(/乳幼児用|幼児用|小児用/g, ""));
+  // 一般名の行に形が2つあるとき（「アセトアミノフェン」の「ドライシロップ・細粒」）は、読めた形のほうだけを書く
+  const labelFor = (name, h) => { const d = DRUGS[h.i], f = byGeneric(h) && d.genericForm.split("・").find((x) => bare(name).endsWith(bare(x))); return f ? d.generic + f : label(h); };
+
+  const LOST = "このサイトには見つかりません"; // 「ありません」とは書かない（名前の読みまちがいで、見つからないこともあるため）
+  // 1つの行。読み取った名前（大きい字）と、照合した結果（小さい字）。サイトにある薬だけ、押すと開く
+  function item(id, name, h, small, ok) {
+    const kids = [document.createTextNode(name), ...(small ? [el("small", {}, [...(ok ? [check()] : []), document.createTextNode(small)])] : [])];
+    return { id, name, lost: !h && small === LOST, sig: [name, h ? href(h) : "", small, ok].join("|"), make: () => el("li", {}, [h ? el("a", { href: href(h) }, kids) : el("div", { class: "flat" }, kids)]) };
+  }
+  // 写真（と、貼りつけた長い文字）: 読み取った名前を、サイトにない薬も全部ならべる
+  function readItems(found, names, fin) {
+    const hit = new Map([...found.sure.map((h) => [h.i, { h, sure: true }]), ...found.maybe.map((h) => [h.i, { h, sure: false }])]);
+    const out = [];
+    for (const n of names) {
+      // 薬の名前の行なのに、字がくずれて読めない。だまって消すと、その薬が無いように見えるので、その場所に出す
+      if (n.bad) { out.push(item(n.id, "うまく読めない名前", null, active && !ended ? "読み直しています…" : "近くで撮ると、読めることがあります", false)); continue; }
+      const hs = oneGeneric(n.hits.filter((i) => hit.has(i)).map((i) => hit.get(i).h));
+      hs.forEach((h, k) => {
+        const l = labelFor(n.name, h), sure = hit.get(h.i).sure && hs.length === 1; // 1つの名前に、あてはまる薬が2つあるときは「もしかして」
+        out.push(item(n.id + (k ? "-" + k : ""), n.name || l, h, sure ? (!n.name || bare(n.name) === bare(l) ? "一致しました" : l + " と一致") : "もしかして " + l, sure));
+      });
+      if (!hs.length) out.push(item(n.id, n.name, null, n.prep.length ? "準備中の薬です" : fin ? LOST : "照合しています…", false));
+    }
+    return out;
+  }
+  // 欄に打った短い名前: 見つかった薬の名前を出す
+  const typedItems = (found) => [
+    ...[...oneGeneric(found.sure).map((h) => [h, true]), ...oneGeneric(found.maybe).map((h) => [h, false])].map(([h, sure]) => { const g = DRUGS[h.i].generic; return item("t" + h.i, label(h), h, [sure ? "" : "もしかして", g && !byGeneric(h) ? "一般名: " + g : ""].filter(Boolean).join("　"), false); }),
+    ...found.preparing.map((p) => item("p" + p, p, null, "準備中の薬です", false)),
+  ];
+  // 並びと中身が同じ行は、さわらない（押している途中の行を、作り直さないため）
+  const drawn = new Map(); // 行のしるし → { sig, li }
+  function draw(items) {
+    const ul = $("list"), lis = items.map((x) => { let d = drawn.get(x.id); if (!d || d.sig !== x.sig) { const li = x.make(); if (d) li.style.animation = "none"; d = { sig: x.sig, li }; drawn.set(x.id, d); } return d.li; });
+    for (const li of [...ul.children]) if (!lis.includes(li)) li.remove();
+    lis.forEach((li, i) => { if (ul.children[i] !== li) ul.insertBefore(li, ul.children[i] || null); });
+  }
+  // names: 読み取った名前の一覧（ocr/ocr_names.js）。null は、欄に打った短い名前
+  function render(found, names) {
+    const fin = !active || settledAt !== null, n = found.sure.length + found.maybe.length + found.preparing.length;
+    if (n > 0 && active) { if (n !== seen) lastAt = performance.now() - t0; if (firstAt === null) firstAt = lastAt; seen = n; }
+    const good = names ? names.filter((x) => !x.bad).length : 0;
+    let items = !names ? typedItems(found) : good ? readItems(found, names, fin) : [];
+    // 読み終わったあとに見つかった薬は、いちばん下に足す（押そうとした行が、動かないように）
+    if (names && settledAt !== null) { const at = (x) => { const k = fixed.indexOf(x.id); return k < 0 ? 999 : k; }; items = items.map((x, i) => [x, i]).sort((a, b) => at(a[0]) - at(b[0]) || a[1] - b[1]).map((p) => p[0]); fixed = items.map((x) => x.id); }
+    draw(items);
+    if (active && settledAt !== null) { if (good) tell(["薬の名前を" + kazu(good) + "読み取りました", "このサイトの薬と照合しました"]); else if (!names.length || ended) { say("薬の名前が読み取れませんでした", null); if (ended) toTop(true); } }
+    $("list-name").hidden = !!names && !good;
+    $("list-name").textContent = names ? "読み取った薬の名前" : n ? (found.sure.length || !found.maybe.length ? "見つかった薬" : "もしかして") : "見つかりませんでした";
+    // 見つからない薬の中に、粉の薬があるとき（サイトにまだない薬）は、「子どもの粉薬です」と書くと話が合わないので、出さない
+    const none = !!names && !good, lost = items.filter((x) => x.lost), hint = !fin || !names ? "" : none ? "明るい所で、薬の名前が大きく写るように撮ってください。" : lost.length && !lost.some((x) => ocrNames.isPowder(x.name)) ? "このサイトにあるのは、子どもの粉薬です。" : "";
+    $("hint").textContent = hint; $("hint").hidden = !hint; $("hint").className = none ? "plain" : "note";
+    $("result").hidden = !items.length && !fin;
+  }
+  function reset() {
+    fixed = []; drawn.clear(); settledAt = null; sweep = 0; firstAt = null; lastAt = null; cues = 0; slow = false; readN = 0; seen = 0; ended = false;
+    $("list").replaceChildren();
+    $("result").hidden = true; $("raw-box").hidden = true;
+  }
+
+  // 読みはじめるときに1回だけ、知らせの箱を画面の上に出す（読み取った名前の一覧が、スクロールしなくても見えるように）。行が出てからは動かさない。
+  // ゆっくり動かすと、読む計算に負けて、行が出てから動くことがあるので、すぐ動かす。
+  // 1つも読めなかったときは、もとの所（撮るボタンが見える所）にもどす
+  function toTop(back) {
+    const top = back ? 0 : Math.max(0, Math.round($("state").getBoundingClientRect().top + window.scrollY - 12));
+    document.body.style.minHeight = back ? "" : top + window.innerHeight + "px"; // 一覧が出る前でも、そこまで動かせる長さにしておく
+    window.scrollTo(0, top);
+  }
+
+  // ---- 写真を読む ----
+  async function read(file) {
+    const id = ++seq;
+    active = id; t0 = performance.now();
+    reset();
+    $("scan").value = "";
+    const shot = $("shot");
+    if (shot.src) URL.revokeObjectURL(shot.src);
+    shot.src = URL.createObjectURL(file); shot.hidden = false;
+    if (workerState === "failed" || !worker) startWorker();
+    if (!worker) { say(ERR, null); active = 0; return; }
+    log("start", { size: file.size || null, type: file.type || null, state: workerState });
+    if (workerState === "ready") startBar(); else say("準備しています…", "wait");
+    toTop();
+    let px;
+    try { px = await toPixels(file); } catch (e) { console.error(e); if (active === id) { say("この写真は開けませんでした。", null); active = 0; toTop(true); } return; }
+    if (active !== id) return;
+    tPrep = performance.now() - t0;
+    log("pixels", { prep: Math.round(tPrep), w: px.width, h: px.height });
+    // 確かめ用: ?det=数字 で、文字の場所をさがす絵の大きさを変えられる
+    const det = Number(Q.get("det")) ? { limit: Number(Q.get("det")) } : undefined;
+    worker.postMessage({ type: "scan", id, buffer: px.buffer, width: px.width, height: px.height, det }, [px.buffer]);
+  }
+
+  // 入力欄に文字が入ったら（スキャン、貼りつけ、手入力）、すぐに薬を探す。文字は、どこにも送らず、残さない
+  let scanTimer = 0;
+  $("scan").addEventListener("input", () => {
+    clearTimeout(scanTimer);
+    scanTimer = setTimeout(() => {
+      const text = $("scan").value;
+      if (active) { active = 0; if (worker) worker.postMessage({ type: "cancel" }); }
+      reset();
+      $("state").hidden = true; document.body.style.minHeight = "";
+      if (text.trim().length < 3) return;
+      // 手で打った短い名前は、ひらがなでも探す。説明書をまるごと取りこんだ長い文字は、写真と同じ探し方にする（注意の文に出てくる成分の名前を、数えないため）
+      const whole = text.trim().length > 30 || text.trim().split(/\n+/).length > 4;
+      const found = match.find(text, { typed: !whole });
+      render(found, whole ? ocrNames.fromText(match, text, found) : null);
+    }, 300);
+  });
+  for (const id of ["file", "file-pick"]) $(id).addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) read(f); });
+  // 見本の写真（作りものの説明書。名前も薬局も架空）で、すぐに試せるようにする
+  $("mihon").addEventListener("click", () => fetch("ocr/mihon.jpg").then((r) => r.blob()).then(read).catch((e) => { console.error(e); say(ERR, null); }));
+  // 確かめ用: 読んでいる途中で、ページをはなれたことを残す（スマホで、どこまで読めていたかを知るため）
+  document.addEventListener("visibilitychange", () => log(document.hidden ? "hidden" : "shown", { state: workerState, reading: !!active && settledAt === null, read: readN, ms: active ? Math.round(performance.now() - t0) : null }));
+  // 確かめ用: ?img=画像の場所 をつけると、その画像を読む（作りものの薬情で試すため）
+  const test = Q.get("img");
+  if (test) fetch(test).then((r) => r.blob()).then(read);
+  window.__ocrRead = (url) => { window.__ocr = null; return fetch(url).then((r) => r.blob()).then(read); }; // 確かめ用: 開いたまま、別の画像を読む
+  window.__ocrState = () => workerState;
+})();
+</script>
+</body>
+</html>

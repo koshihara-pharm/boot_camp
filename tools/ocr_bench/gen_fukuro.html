@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>作りものの薬袋</title>
+<!-- OCR の試し用。患者さん・薬局・日付は、すべて架空。?l=袋の形(1〜5) &s=薬の組 &n=何番目の薬を入れるか(0,1,2) &f=字 &hk=半角カナ &p=写真らしさ(0〜3) -->
+<style>
+  body { margin: 0; background: #fff; color: #1a1a1a; }
+  #wrap { box-sizing: border-box; width: 1000px; }
+  .sheet { position: relative; width: 1000px; padding: 44px 50px; background: #fff; box-sizing: border-box; border: 2px solid #ccc; }
+  .p1, .p2, .p3 { padding: 70px 90px; width: 1400px !important; }
+  .p1 { background: #8a7f76; } .p2 { background: linear-gradient(120deg, #6b4f3a, #8c6a4c 40%, #5d4332); perspective: 2600px; } .p3 { background: #3c3a38; }
+  .p1 .sheet { transform: rotate(1.6deg); filter: blur(.7px) brightness(.92) contrast(.92); }
+  .p2 .sheet { transform: rotateX(8deg) rotateY(6deg) rotate(-2.4deg); filter: blur(1px) brightness(.87) contrast(.9); }
+  .p3 .sheet { transform: rotate(3.8deg) skewY(-.8deg); filter: blur(1.3px) brightness(.76) contrast(.86); }
+  /* 袋のしわ・折り目 */
+  .p1 .sheet::after, .p2 .sheet::after, .p3 .sheet::after { content: ""; position: absolute; inset: 0; background: linear-gradient(97deg, transparent 30%, rgba(0,0,0,.16) 31%, rgba(255,255,255,.25) 32%, transparent 36%), linear-gradient(4deg, transparent 54%, rgba(0,0,0,.2) 55%, rgba(255,255,255,.3) 55.6%, transparent 60%), linear-gradient(100deg, transparent 50%, rgba(0,0,0,.2) 100%); }
+  h1 { font-size: 62px; margin: 0; text-align: center; letter-spacing: .3em; }
+  .who { font-size: 38px; border-bottom: 3px solid; margin: 18px 0; } .foot { margin-top: 26px; font-size: 19px; line-height: 1.5; border-top: 3px solid; padding-top: 10px; }
+  .use { font-size: 34px; line-height: 1.5; text-align: center; border: 3px solid; border-radius: 14px; padding: 12px; margin: 14px 0; }
+  table { width: 100%; border-collapse: collapse; } td, th { border: 1.5px solid; padding: 8px; font-size: 20px; text-align: left; font-weight: normal; }
+  .one { font-size: 34px; border: 2px solid; padding: 16px; margin: 14px 0; } .small { font-size: 18px; line-height: 1.6; }
+  .pics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .pics > div { border: 1.5px solid; padding: 8px; font-size: 19px; line-height: 1.4; }
+  .pics i { display: block; height: 80px; background: repeating-linear-gradient(45deg, #dfe9f2, #dfe9f2 8px, #eef3f8 8px, #eef3f8 16px); }
+</style></head><body><div id="wrap"><div class="sheet" id="sheet"></div></div>
+<script src="sets.js"></script><script>
+const Q = new URLSearchParams(location.search), num = (k) => Number(Q.get(k) || 0), L = num("l") || 1, P = num("p"), HK = num("hk");
+const FONTS = ['"MS Gothic", monospace', '"MS Mincho", serif', "Meiryo, sans-serif", '"Yu Gothic", sans-serif', '"BIZ UDGothic", sans-serif', '"MS PGothic", sans-serif'];
+document.body.style.fontFamily = FONTS[num("f") % FONTS.length];
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const all = YAKU.SETS[num("s")], items = (Q.get("n") || all.map((_, i) => i).join(",")).split(",").map((i) => all[+i]);
+const nm = (d, i) => esc(HK === 1 || (HK === 2 && i % 2) ? YAKU.toHalf(d.name) : d.name), how = (d) => d.how.split("|"), dose = (d) => how(d).find((x) => x.startsWith("1回")) || "";
+const s = document.getElementById("sheet"), use = how(items[0]).filter((x) => !x.startsWith("1回")).join("　");
+const who = '<div class="who">やまだ たろう 様　<small>令和8年12月 1日</small></div>', foot = '<div class="foot">さくら見本薬局　〒000-0000 見本県見本市1-2-3<br>電話 00-0000-0000　調剤した薬剤師 見本 花子</div>';
+const ink = { 1: "#1a1a1a", 2: "#1d4f8c", 3: "#b03a48", 4: "#1a1a1a", 5: "#1d6b4a" }[L]; // 袋の印刷の色
+const print = (h) => `<div style="color:${ink}">${h}</div>`;
+s.style.background = ["", "#fff", "#eef5fb", "#fdf1ef", "#f8f3e4", "#fff"][L];
+if (L === 1) s.innerHTML = print("<h1>内用薬</h1>") + who + `<div class="use">${use}</div><table><tr><th>お薬の名前</th><th>1回に飲む量</th></tr>${items.map((d, i) => `<tr><td>${nm(d, i)}</td><td>${dose(d)}</td></tr>`).join("")}</table>` + print(foot);
+else if (L === 2) s.innerHTML = print("<h1>のみぐすり</h1>") + who + `<div class="use">${use}<br>${dose(items[0])}</div><div class="one">${nm(items[0], 1)}</div><p class="small">${esc(items[0].eff)}<br>${esc(items[0].note)}<br>湿気をさけて、お子様の手の届かない所に保管して下さい。</p>` + print(foot);
+else if (L === 3) s.innerHTML = print("<h1>とんぷく</h1>") + who + `<div class="use">${use}</div><div class="small">${items.map((d, i) => `［薬品名］${nm(d, i)}　${dose(d)}<br>`).join("")}次に使うときは、6時間以上あけて下さい。</div>` + print(foot);
+else if (L === 4) s.innerHTML = print("<h1>お薬</h1>") + who + `<div class="use">${use}</div><div class="pics">${items.map((d, i) => `<div><i></i>${nm(d, i)}<br>${dose(d)}<br>${esc(d.eff)}</div>`).join("")}</div>` + print(foot);
+else s.innerHTML = print("<h1>こなぐすり</h1>") + who + `<div class="use">${use}<br>1回 1包</div><p class="small">水またはぬるま湯で飲んで下さい。</p>` + print(foot);
+if (P) document.getElementById("wrap").className = "p" + P;
+</script></body></html>

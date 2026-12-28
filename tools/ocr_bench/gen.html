@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><title>作りものの薬情</title>
+<!-- OCR の試し用。患者さん・薬局・日付は、すべて架空。?l=形 &s=薬の組 &f=字 &hk=半角カナ(0なし 1ぜんぶ 2ひとつおき) &p=写真らしさ(0〜3) -->
+<style>
+  body { margin: 0; background: #fff; color: #111; }
+  .sheet { width: 1000px; padding: 36px 40px; background: #fff; box-sizing: border-box; }
+  .p1, .p2, .p3 { padding: 70px 90px; width: 1400px; box-sizing: border-box; }
+  .p1 { background: #8a7f76; }
+  .p1 .sheet { transform: rotate(-1.8deg) skewX(0.6deg); filter: blur(0.7px) brightness(0.9) contrast(0.92); background: #f4f1ea; box-shadow: 0 0 30px rgba(0,0,0,.4); }
+  .p2 { background: linear-gradient(120deg, #6b4f3a, #8c6a4c 40%, #5d4332); perspective: 2600px; }
+  .p2 .sheet { transform: rotateX(9deg) rotateY(-6deg) rotate(2.6deg); filter: blur(1px) brightness(0.86) contrast(0.9); background: #efece4; box-shadow: 0 10px 40px rgba(0,0,0,.5); position: relative; }
+  .p2 .sheet::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(0,0,0,0) 35%, rgba(0,0,0,.28) 100%); pointer-events: none; }
+  .p3 { background: #3c3a38; }
+  .p3 .sheet { transform: rotate(-4.2deg) skewY(0.8deg); filter: blur(1.3px) brightness(0.74) contrast(0.86); background: #e9e4d8; position: relative; }
+  .p3 .sheet::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 25% 30%, rgba(0,0,0,0) 30%, rgba(0,0,0,.33) 100%), linear-gradient(0deg, rgba(0,0,0,0) 49.6%, rgba(0,0,0,.25) 50%, rgba(0,0,0,0) 50.6%); pointer-events: none; }
+  .top { display: flex; justify-content: space-between; align-items: flex-end; font-size: 20px; }
+  .top b { font-size: 28px; border-bottom: 2px solid #111; padding: 0 12px; }
+  .sub { font-size: 17px; margin: 10px 0 8px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border: 2px solid #111; padding: 6px 8px; vertical-align: top; font-size: 17px; line-height: 1.45; }
+  th { font-weight: normal; text-align: center; font-size: 16px; }
+  .pic i { display: block; height: 62px; border: 1px solid #777; background: repeating-linear-gradient(45deg, #dfe9f2, #dfe9f2 8px, #eef3f8 8px, #eef3f8 16px); }
+  .pic span { font-size: 14px; }
+  .foot { margin-top: 14px; font-size: 15px; }
+  /* 形1: 表（いちばん多い形） */
+  .l1 .pic { width: 150px; } .l1 .how { width: 170px; }
+  .l1 .name b { display: block; font-weight: normal; font-size: 19px; border-bottom: 1px dotted #555; }
+  /* 形2: 箱を積む形（名前が太くて大きい） */
+  .l2 .box { display: grid; grid-template-columns: 170px 1fr; gap: 14px; border: 2px solid #333; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+  .l2 .box h3 { margin: 0 0 4px; font-size: 24px; background: #e8eef5; padding: 2px 8px; }
+  .l2 .box p { margin: 2px 0; font-size: 17px; line-height: 1.4; }
+  .l2 .pic i { height: 90px; }
+  /* 形3: 字の小さい表（古いシステム風。名前の列がせまい） */
+  .l3 th, .l3 td { font-size: 14px; padding: 4px 5px; border-width: 1px; line-height: 1.35; }
+  .l3 .nm { width: 230px; font-size: 15px; } .l3 .pic { width: 100px; } .l3 .pic i { height: 44px; }
+  /* 形4: 病院の形（わくが少ない） */
+  .l4 .item { border-top: 1px solid #555; padding: 8px 0; display: grid; grid-template-columns: 60px 1fr 260px; gap: 10px; font-size: 17px; line-height: 1.45; }
+  .l4 .item b { font-size: 20px; }
+  .l4 h2 { text-align: center; font-size: 26px; letter-spacing: .3em; margin: 0 0 10px; }
+</style></head>
+<body><div id="wrap"><div class="sheet" id="sheet"></div></div>
+<script src="sets.js"></script>
+<script>
+const Q = new URLSearchParams(location.search);
+const L = Number(Q.get("l") || 1), S = Number(Q.get("s") || 0), F = Number(Q.get("f") || 0), HKM = Number(Q.get("hk") || 0), P = Number(Q.get("p") || 0);
+const FONTS = ['"MS Gothic", "MS ゴシック", monospace', '"MS Mincho", "MS 明朝", serif', 'Meiryo, "メイリオ", sans-serif', '"Yu Gothic", "游ゴシック", sans-serif', '"BIZ UDGothic", "MS Gothic", sans-serif', '"MS PGothic", "MS Pゴシック", sans-serif'];
+document.body.style.fontFamily = FONTS[F % FONTS.length];
+const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const items = YAKU.SETS[S].map((d, i) => ({ ...d, shown: (HKM === 1 || (HKM === 2 && i % 2 === 1)) ? YAKU.toHalf(d.name) : d.name }));
+const how = (d, sep) => d.how.split("|").join(sep);
+const sheet = document.getElementById("sheet");
+sheet.className = "sheet l" + L;
+const head = `<div class="top"><div><b>やまだ たろう 様</b> のお薬の説明書です。(${items.length}種類)</div><div>令和8年12月 1日</div></div><div class="sub">●服用する前に必ずお読み下さい。</div>`;
+const foot = `<div class="foot">さくら見本薬局　〒000-0000 見本県見本市1-2-3　電話 00-0000-0000　薬剤師 見本 花子</div>`;
+if (L === 1) {
+  sheet.innerHTML = head + `<table><tr><th>No</th><th>色・形、記号</th><th>なまえ、効能・効果</th><th>のみかた</th><th>注意事項</th></tr>` + items.map((d, i) =>
+    `<tr><td>${i + 1}</td><td class="pic"><i></i><span>${esc(d.look)}</span></td><td class="name"><b>${esc(d.shown)}</b>${esc(d.eff)}</td><td class="how">${how(d, "<br>")}</td><td>${esc(d.note)}</td></tr>`).join("") + `</table>` + foot;
+} else if (L === 2) {
+  sheet.innerHTML = head + items.map((d) =>
+    `<div class="box"><div class="pic"><i></i><span>${esc(d.look)}</span></div><div><h3>${esc(d.shown)}</h3><p>【効能】${esc(d.eff)}</p><p>【用法】${how(d, "　")}</p>${d.note ? `<p>【注意】${esc(d.note)}</p>` : ""}</div></div>`).join("") + foot;
+} else if (L === 3) {
+  sheet.innerHTML = `<div class="top"><div>薬剤情報提供書　<b>ヤマダ タロウ 様</b></div><div>R8.12.01　1/1頁</div></div><div class="sub">このお薬は、あなたの症状に合わせて処方されたものです。</div>` +
+    `<table><tr><th>お薬の名前</th><th>写真</th><th>用法・用量</th><th>このお薬の働き</th><th>注意していただきたいこと</th></tr>` + items.map((d) =>
+    `<tr><td class="nm">${esc(d.shown)}</td><td class="pic"><i></i><span>${esc(d.look)}</span></td><td>${how(d, "<br>")}</td><td>${esc(d.eff)}</td><td>${esc(d.note)}<br>保管: 室温、湿気をさけて保管して下さい。</td></tr>`).join("") + `</table>` + foot;
+} else {
+  sheet.innerHTML = `<h2>お薬説明書</h2><div class="top"><div>患者氏名: <b>山田 太郎 様</b></div><div>見本こども病院 薬剤部　2026/12/01</div></div><div class="sub">退院時にお渡しするお薬です。医師の指示どおりに使用して下さい。</div>` + items.map((d, i) =>
+    `<div class="item"><div>(${i + 1})</div><div><b>${esc(d.shown)}</b><br>${esc(d.eff)}<br>${esc(d.note)}</div><div>${how(d, "<br>")}</div></div>`).join("") + foot;
+}
+if (P) document.getElementById("wrap").className = "p" + P;
+</script></body></html>
