@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>作りものの薬情（OCR の試し用）</title>
+<!-- OCR の試し用に作った、作りものの薬情。患者さんの名前・薬局の名前・日付は、すべて架空。薬の写真のところは、ただの絵 -->
+<!-- ?photo=1 をつけると、スマホで撮った写真に近づける（少し傾け、ぼかし、うす暗くする） -->
+<style>
+  body { margin: 0; background: #fff; font-family: "MS Gothic", "MS ゴシック", monospace; color: #111; }
+  .sheet { width: 1000px; padding: 36px 40px; background: #fff; }
+  .photo { background: #8a7f76; padding: 60px; width: 1200px; }
+  .photo .sheet { transform: rotate(-1.8deg) skewX(0.6deg); filter: blur(0.7px) brightness(0.9) contrast(0.92); background: #f4f1ea; box-shadow: 0 0 30px rgba(0, 0, 0, 0.4); }
+  .top { display: flex; justify-content: space-between; align-items: flex-end; font-size: 20px; }
+  .top b { font-size: 28px; border-bottom: 2px solid #111; padding: 0 12px; }
+  .sub { font-size: 17px; margin: 10px 0 8px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border: 2px solid #111; padding: 6px 8px; vertical-align: top; font-size: 17px; line-height: 1.45; }
+  th { font-weight: normal; text-align: center; font-size: 16px; }
+  .pic { width: 150px; }
+  .pic i { display: block; height: 62px; border: 1px solid #777; background: repeating-linear-gradient(45deg, #dfe9f2, #dfe9f2 8px, #eef3f8 8px, #eef3f8 16px); }
+  .pic span { font-size: 14px; }
+  .name b { display: block; font-weight: normal; font-size: 19px; border-bottom: 1px dotted #555; }
+  .how { width: 170px; }
+  .foot { margin-top: 14px; font-size: 15px; }
+</style>
+</head>
+<body>
+<div id="wrap">
+<div class="sheet">
+  <div class="top"><div><b>やまだ たろう 様</b> のお薬の説明書です。(5種類)</div><div>令和8年12月 1日</div></div>
+  <div class="sub">●服用する前に必ずお読み下さい。</div>
+  <table>
+    <tr><th>No</th><th>色・形、記号</th><th>なまえ、効能・効果</th><th>のみかた</th><th>注意事項</th></tr>
+    <tr><td>1</td><td class="pic"><i></i><span>淡紅色 ドライシロップ</span></td>
+      <td class="name"><b>クラリスドライシロップ10%小児用 100mg</b>細菌による感染症の治療に用いる薬です</td>
+      <td class="how">朝 夕<br>1回1.2g<br>朝・夕食後<br>5日分</td><td>◆酸性の飲み物（オレンジジュース、スポーツドリンクなど）と一緒に飲むと、苦味が出ることがあります。</td></tr>
+    <tr><td>2</td><td class="pic"><i></i><span>白色 ドライシロップ</span></td>
+      <td class="name"><b>ｶﾙﾎﾞｼｽﾃｲﾝDS50%｢ﾀｶﾀ｣ 500mg</b>たんや鼻汁を出しやすくする薬です</td>
+      <td class="how">朝 昼 夕<br>1回0.4g<br>毎食後<br>5日分</td><td>※ジェネリック医薬品</td></tr>
+    <tr><td>3</td><td class="pic"><i></i><span>橙色 散剤</span></td>
+      <td class="name"><b>アスベリン散10% 100mg</b>せきをしずめる薬です</td>
+      <td class="how">朝 昼 夕<br>1回0.2g<br>毎食後<br>5日分</td><td>◆尿が赤っぽくなることがありますが、心配ありません。</td></tr>
+    <tr><td>4</td><td class="pic"><i></i><span>淡橙色 細粒</span></td>
+      <td class="name"><b>ｶﾛﾅｰﾙ細粒20% 200mg</b>熱を下げ、痛みをやわらげる薬です</td>
+      <td class="how">発熱時<br>1回0.8g<br>5回分</td><td>◆6時間以上あけて使用して下さい。</td></tr>
+    <tr><td>5</td><td class="pic"><i></i><span>白色 細粒</span></td>
+      <td class="name"><b>ミヤBM細粒</b>腸の調子を整える薬です</td>
+      <td class="how">朝 昼 夕<br>1回0.5g<br>毎食後<br>5日分</td><td></td></tr>
+  </table>
+  <div class="foot">さくら見本薬局　電話 00-0000-0000　薬剤師 見本 花子</div>
+</div>
+</div>
+<script>if (new URLSearchParams(location.search).get("photo")) document.getElementById("wrap").className = "photo";</script>
+</body>
+</html>
